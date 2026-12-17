@@ -184,7 +184,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
 TIRE_SENSORS: dict[VehicleWheel, FordConnectSensorEntityDescription] = {
     VehicleWheel.FRONT_LEFT: FordConnectSensorEntityDescription(
         key="tire_pressure_front_left",
-        feature=Feature.TIRE_PRESSURE,
+        feature=None,
         translation_key="tire_pressure_front_left",
         device_class=SensorDeviceClass.PRESSURE,
         native_unit_of_measurement=UnitOfPressure.KPA,
@@ -196,7 +196,7 @@ TIRE_SENSORS: dict[VehicleWheel, FordConnectSensorEntityDescription] = {
     ),
     VehicleWheel.FRONT_RIGHT: FordConnectSensorEntityDescription(
         key="tire_pressure_front_right",
-        feature=Feature.TIRE_PRESSURE,
+        feature=None,
         translation_key="tire_pressure_front_right",
         device_class=SensorDeviceClass.PRESSURE,
         native_unit_of_measurement=UnitOfPressure.KPA,
@@ -208,7 +208,7 @@ TIRE_SENSORS: dict[VehicleWheel, FordConnectSensorEntityDescription] = {
     ),
     VehicleWheel.REAR_LEFT: FordConnectSensorEntityDescription(
         key="tire_pressure_rear_left",
-        feature=Feature.TIRE_PRESSURE,
+        feature=None,
         translation_key="tire_pressure_rear_left",
         device_class=SensorDeviceClass.PRESSURE,
         native_unit_of_measurement=UnitOfPressure.KPA,
@@ -220,7 +220,7 @@ TIRE_SENSORS: dict[VehicleWheel, FordConnectSensorEntityDescription] = {
     ),
     VehicleWheel.REAR_RIGHT: FordConnectSensorEntityDescription(
         key="tire_pressure_rear_right",
-        feature=Feature.TIRE_PRESSURE,
+        feature=None,
         translation_key="tire_pressure_rear_right",
         device_class=SensorDeviceClass.PRESSURE,
         native_unit_of_measurement=UnitOfPressure.KPA,
