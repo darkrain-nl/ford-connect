@@ -123,7 +123,6 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     FordConnectSensorEntityDescription(
         key="battery_12v",
         translation_key="battery_12v",
-        device_class=SensorDeviceClass.BATTERY,
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,

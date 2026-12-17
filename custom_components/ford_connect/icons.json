@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "sensor": {
+      "battery_12v": {
+        "default": "mdi:car-battery"
+      }
+    }
+  }
+}
