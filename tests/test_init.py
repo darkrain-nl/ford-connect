@@ -20,7 +20,11 @@ from custom_components.ford_connect.coordinator import RATE_LIMIT_RETRY_AFTER
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 
 from . import MOCK_TITLE, MOCK_VIN, async_poll
 
@@ -189,3 +193,143 @@ async def test_odometer_zero_at_setup(
     await hass.async_block_till_done()
 
     assert hass.states.get(ODOMETER).state == "unknown"
+
+
+SHARED_ENTITIES = [
+    "binary_sensor.ford_puma_doors",
+    "binary_sensor.ford_puma_hood",
+    "binary_sensor.ford_puma_lock",
+    "binary_sensor.ford_puma_tire_pressure",
+    "binary_sensor.ford_puma_windows",
+    "device_tracker.ford_puma",
+    "sensor.ford_puma_12_v_battery",
+    "sensor.ford_puma_last_update",
+    "sensor.ford_puma_odometer",
+    "sensor.ford_puma_outside_temperature",
+]
+
+
+def _entity_ids(
+    entity_registry: er.EntityRegistry, entry: MockConfigEntry
+) -> list[str]:
+    """Return the entry's entity IDs, sorted."""
+    return sorted(
+        entity.entity_id
+        for entity in er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    )
+
+
+async def test_supported_entities(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+    init_integration: MockConfigEntry,
+) -> None:
+    """Test an electric vehicle gets every entity and no repair issue."""
+    assert len(_entity_ids(entity_registry, init_integration)) == 16
+    assert not issue_registry.issues
+
+
+async def test_unknown_engine_type(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+    mock_ford_connect: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    vehicle: dict[str, Any],
+) -> None:
+    """Test an unknown engine type gets the shared entities and an issue."""
+    vehicle["engine_type"] = "PHEV"
+    mock_config_entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert _entity_ids(entity_registry, mock_config_entry) == SHARED_ENTITIES
+    issue = issue_registry.async_get_issue(
+        DOMAIN, f"unsupported_engine_type_{mock_config_entry.entry_id}"
+    )
+    assert issue is not None
+    assert issue.translation_placeholders == {
+        "name": MOCK_TITLE,
+        "engine_type": "PHEV",
+        "issues_url": "https://github.com/darkrain-nl/ford-connect/issues",
+    }
+
+
+async def test_unreported_metrics(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    mock_ford_connect: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    telemetry: dict[str, Any],
+) -> None:
+    """Test metrics missing at setup leave their entities out."""
+    del telemetry["metrics"]["hoodStatus"]
+    del telemetry["metrics"]["odometer"]
+    del telemetry["metrics"]["position"]
+    mock_config_entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    entity_ids = _entity_ids(entity_registry, mock_config_entry)
+    assert len(entity_ids) == 13
+    assert "binary_sensor.ford_puma_hood" not in entity_ids
+    assert ODOMETER not in entity_ids
+    assert "device_tracker.ford_puma" not in entity_ids
+
+
+async def test_vehicle_read_once_for_older_entry(
+    hass: HomeAssistant,
+    mock_ford_connect: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    vehicle: dict[str, Any],
+) -> None:
+    """Test an entry without the vehicle reads the garage once and keeps it."""
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        mock_config_entry,
+        data={
+            "auth_implementation": mock_config_entry.data["auth_implementation"],
+            "token": mock_config_entry.data["token"],
+            "make": "Ford",
+            "model": "Puma",
+        },
+    )
+
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+    await hass.config_entries.async_reload(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert mock_config_entry.state is ConfigEntryState.LOADED
+    assert mock_ford_connect.async_get_vehicle.call_count == 1
+    assert mock_config_entry.data["vehicle"] == vehicle
+    assert "make" not in mock_config_entry.data
+    assert "model" not in mock_config_entry.data
+
+
+async def test_vehicle_read_rate_limited(
+    hass: HomeAssistant,
+    mock_ford_connect: MagicMock,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test a refused garage read for an older entry retries setup."""
+    mock_config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        mock_config_entry,
+        data={
+            "auth_implementation": mock_config_entry.data["auth_implementation"],
+            "token": mock_config_entry.data["token"],
+        },
+    )
+    mock_ford_connect.async_get_vehicle.side_effect = FordConnectRateLimitError(
+        "slow down"
+    )
+
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
+    assert "vehicle" not in mock_config_entry.data

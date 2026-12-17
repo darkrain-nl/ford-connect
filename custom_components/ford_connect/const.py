@@ -2,7 +2,9 @@
 
 DOMAIN = "ford_connect"
 
-CONF_MAKE = "make"
+CONF_VEHICLE = "vehicle"
+
+ISSUES_URL = "https://github.com/darkrain-nl/ford-connect/issues"
 
 OAUTH2_AUTHORIZE = "https://api.vehicle.ford.com/fcon-public/v1/auth/init"
 OAUTH2_TOKEN = (

@@ -19,6 +19,7 @@ async def async_get_config_entry_diagnostics(
     return {
         "config_entry": async_redact_data(entry.as_dict(), TO_REDACT),
         "consent_expires": coordinator.consent_expires,
+        "features": sorted(coordinator.features),
         "telemetry": async_redact_data(coordinator.data.telemetry.to_dict(), TO_REDACT),
         "odometer": coordinator.data.odometer,
     }

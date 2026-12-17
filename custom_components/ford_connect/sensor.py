@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import override
 
-from aiofordconnect import ChargeDisplayStatus, Metrics
+from aiofordconnect import ChargeDisplayStatus, Feature, Metrics
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -44,6 +44,7 @@ UNREPORTED_CHARGE_STATUSES = {
 class FordConnectSensorEntityDescription(SensorEntityDescription):
     """Describe a Ford Connect sensor."""
 
+    feature: Feature | None
     value_fn: Callable[[FordConnectData], StateType | datetime]
 
 
@@ -77,6 +78,7 @@ def _next_departure(metrics: Metrics) -> datetime | None:
 SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     FordConnectSensorEntityDescription(
         key="state_of_charge",
+        feature=Feature.EV_BATTERY,
         translation_key="state_of_charge",
         device_class=SensorDeviceClass.BATTERY,
         native_unit_of_measurement=PERCENTAGE,
@@ -87,6 +89,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     ),
     FordConnectSensorEntityDescription(
         key="range",
+        feature=Feature.EV_BATTERY,
         translation_key="range",
         device_class=SensorDeviceClass.DISTANCE,
         native_unit_of_measurement=UnitOfLength.KILOMETERS,
@@ -96,6 +99,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     ),
     FordConnectSensorEntityDescription(
         key="charge_status",
+        feature=Feature.CHARGING,
         translation_key="charge_status",
         device_class=SensorDeviceClass.ENUM,
         options=[
@@ -107,6 +111,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     ),
     FordConnectSensorEntityDescription(
         key="charging_power",
+        feature=Feature.CHARGING,
         translation_key="charging_power",
         device_class=SensorDeviceClass.POWER,
         native_unit_of_measurement=UnitOfPower.WATT,
@@ -116,12 +121,14 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     ),
     FordConnectSensorEntityDescription(
         key="next_departure",
+        feature=Feature.DEPARTURE_SCHEDULE,
         translation_key="next_departure",
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda data: _next_departure(data.telemetry.metrics),
     ),
     FordConnectSensorEntityDescription(
         key="battery_12v",
+        feature=Feature.LOW_VOLTAGE_BATTERY,
         translation_key="battery_12v",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -130,6 +137,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     ),
     FordConnectSensorEntityDescription(
         key="odometer",
+        feature=Feature.ODOMETER,
         translation_key="odometer",
         device_class=SensorDeviceClass.DISTANCE,
         native_unit_of_measurement=UnitOfLength.KILOMETERS,
@@ -139,6 +147,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     ),
     FordConnectSensorEntityDescription(
         key="outside_temperature",
+        feature=Feature.OUTSIDE_TEMPERATURE,
         translation_key="outside_temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -147,6 +156,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
     ),
     FordConnectSensorEntityDescription(
         key="last_update",
+        feature=None,
         translation_key="last_update",
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -162,7 +172,10 @@ async def async_setup_entry(
 ) -> None:
     """Set up Ford Connect sensors based on a config entry."""
     async_add_entities(
-        FordConnectSensor(entry.runtime_data, description) for description in SENSORS
+        FordConnectSensor(entry.runtime_data, description)
+        for description in SENSORS
+        if description.feature is None
+        or description.feature in entry.runtime_data.features
     )
 
 

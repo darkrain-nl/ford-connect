@@ -1,22 +1,25 @@
 """Data update coordinator for Ford Connect vehicles."""
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any, override
 
 from aiofordconnect import (
+    Feature,
     FordConnect,
     FordConnectAuthenticationError,
     FordConnectError,
     FordConnectRateLimitError,
     Telemetry,
+    Vehicle,
 )
 import jwt
 from propcache.api import cached_property
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_MODEL, CONF_TOKEN
+from homeassistant.const import CONF_TOKEN
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
@@ -24,7 +27,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_MAKE, DOMAIN
+from .const import CONF_VEHICLE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,6 +35,7 @@ SCAN_INTERVAL = timedelta(seconds=60)
 RATE_LIMIT_RETRY_AFTER = 30
 CONSENT_LIFETIME = timedelta(days=365)
 CONSENT_WARNING = timedelta(days=14)
+LEGACY_KEYS = {"make", "model"}
 
 type FordConnectConfigEntry = ConfigEntry[FordConnectDataUpdateCoordinator]
 
@@ -48,6 +52,8 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
     """Class to manage fetching Ford Connect data."""
 
     config_entry: FordConnectConfigEntry
+    vehicle: Vehicle
+    features: set[Feature]
 
     def __init__(
         self, hass: HomeAssistant, entry: FordConnectConfigEntry, client: FordConnect
@@ -72,17 +78,46 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         """Return device information."""
         return DeviceInfo(
             identifiers={(DOMAIN, self.vin)},
-            manufacturer=self.config_entry.data[CONF_MAKE],
-            model=self.config_entry.data[CONF_MODEL],
+            manufacturer=self.vehicle.make,
+            model=self.vehicle.model_name,
             name=self.config_entry.title,
             serial_number=self.vin,
         )
 
     @override
+    async def _async_setup(self) -> None:
+        """Load the vehicle, reading the garage once for older entries."""
+        if CONF_VEHICLE in self.config_entry.data:
+            self.vehicle = Vehicle(**self.config_entry.data[CONF_VEHICLE])
+            return
+        self.vehicle = await self._async_call(self.client.async_get_vehicle)
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            data={
+                **{
+                    key: value
+                    for key, value in self.config_entry.data.items()
+                    if key not in LEGACY_KEYS
+                },
+                CONF_VEHICLE: self.vehicle.to_dict(),
+            },
+        )
+
+    @override
     async def _async_update_data(self) -> FordConnectData:
         """Fetch telemetry and keep the odometer from dropping."""
+        telemetry = await self._async_call(self.client.async_get_telemetry)
+        if (reading := telemetry.metrics.odometer) is not None and reading.value > (
+            self._odometer or 0
+        ):
+            self._odometer = reading.value
+        self._async_check_consent()
+        return FordConnectData(telemetry, self._odometer)
+
+    async def _async_call[T](self, request: Callable[[], Awaitable[T]]) -> T:
+        """Make a request, mapping library errors to coordinator ones."""
         try:
-            telemetry = await self.client.async_get_telemetry()
+            return await request()
         except FordConnectAuthenticationError as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="authentication_failed"
@@ -99,12 +134,6 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
                 translation_key="update_failed",
                 translation_placeholders={"error": str(err)},
             ) from err
-        if (reading := telemetry.metrics.odometer) is not None and reading.value > (
-            self._odometer or 0
-        ):
-            self._odometer = reading.value
-        self._async_check_consent()
-        return FordConnectData(telemetry, self._odometer)
 
     def _async_check_consent(self) -> None:
         """Raise a repair issue shortly before the owner's consent runs out."""

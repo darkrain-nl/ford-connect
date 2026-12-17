@@ -81,8 +81,15 @@ async def test_full_flow(
     assert result["result"].unique_id == MOCK_VIN
     assert result["data"]["auth_implementation"] == DOMAIN
     assert result["data"]["token"]["refresh_token"] == "mock-refresh-token"
-    assert result["data"]["make"] == "Ford"
-    assert result["data"]["model"] == "Puma"
+    assert result["data"]["vehicle"] == {
+        "vin": MOCK_VIN,
+        "make": "Ford",
+        "model_name": "Puma",
+        "model_year": "2027",
+        "engine_type": "BEV",
+        "color": "ELECTRIC YELLOW 3C",
+        "nick_name": None,
+    }
     assert aioclient_mock.mock_calls[-1][2] == {
         "grant_type": "authorization_code",
         "code": "abcd",
@@ -284,7 +291,7 @@ async def test_reconfigure(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == reason
-    assert mock_config_entry.data["model"] == model
+    assert mock_config_entry.data["vehicle"]["model_name"] == model
     assert mock_config_entry.title == MOCK_TITLE
 
 

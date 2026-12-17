@@ -84,6 +84,18 @@ the vehicle's make and model again.
 The integration adds one device for the vehicle, named after it, with
 its VIN as serial number.
 
+Only entities the vehicle supports are added: when it is set up, the
+integration checks which values the vehicle reports. A value the
+vehicle stops reporting later leaves its entity without a state; one it
+starts reporting appears after a reload.
+
+Battery, charging and departure entities need a known engine type,
+currently only battery electric (`BEV`). For any other engine type the
+integration adds only the values every vehicle shares and shows a
+repair under **Settings > Repairs** naming the engine type. Please
+[open an issue](https://github.com/darkrain-nl/ford-connect/issues) with
+it and your diagnostics so it can be supported.
+
 ### Sensors
 
 - **State of charge**: the high-voltage battery, in percent.

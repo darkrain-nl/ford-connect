@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import override
 
 from aiofordconnect import (
+    Feature,
     LockStatus,
     Metric,
     Metrics,
@@ -67,6 +68,7 @@ TIRE_PRESSURE_PROBLEM: dict[TirePressureSystemStatus, bool | None] = {
 class FordConnectBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Describe a Ford Connect binary sensor."""
 
+    feature: Feature
     value_fn: Callable[[FordConnectData], bool | None]
 
 
@@ -100,11 +102,13 @@ def _unlocked(metrics: Metrics) -> bool | None:
 BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
     FordConnectBinarySensorEntityDescription(
         key="lock",
+        feature=Feature.DOOR_LOCK,
         device_class=BinarySensorDeviceClass.LOCK,
         value_fn=lambda data: _unlocked(data.telemetry.metrics),
     ),
     FordConnectBinarySensorEntityDescription(
         key="doors",
+        feature=Feature.DOORS,
         translation_key="doors",
         device_class=BinarySensorDeviceClass.DOOR,
         value_fn=lambda data: _any(
@@ -113,12 +117,14 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
     ),
     FordConnectBinarySensorEntityDescription(
         key="hood",
+        feature=Feature.HOOD,
         translation_key="hood",
         device_class=BinarySensorDeviceClass.OPENING,
         value_fn=lambda data: _state(OPEN, data.telemetry.metrics.hood_status),
     ),
     FordConnectBinarySensorEntityDescription(
         key="windows",
+        feature=Feature.WINDOWS,
         translation_key="windows",
         device_class=BinarySensorDeviceClass.WINDOW,
         value_fn=lambda data: _any(
@@ -127,6 +133,7 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
     ),
     FordConnectBinarySensorEntityDescription(
         key="plug",
+        feature=Feature.CHARGING,
         device_class=BinarySensorDeviceClass.PLUG,
         value_fn=lambda data: _state(
             PLUGGED_IN, data.telemetry.metrics.xev_plug_charger_status
@@ -134,6 +141,7 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
     ),
     FordConnectBinarySensorEntityDescription(
         key="tire_pressure",
+        feature=Feature.TIRE_PRESSURE,
         translation_key="tire_pressure",
         device_class=BinarySensorDeviceClass.PROBLEM,
         value_fn=lambda data: _any(
@@ -153,6 +161,7 @@ async def async_setup_entry(
     async_add_entities(
         FordConnectBinarySensor(entry.runtime_data, description)
         for description in BINARY_SENSORS
+        if description.feature in entry.runtime_data.features
     )
 
 

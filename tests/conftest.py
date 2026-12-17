@@ -103,7 +103,13 @@ def auth_time() -> datetime:
 
 
 @pytest.fixture
-def mock_config_entry(auth_time: datetime) -> MockConfigEntry:
+def vehicle() -> dict[str, Any]:
+    """The vehicle as the config flow stores it."""
+    return Vehicle.from_dict(load_json_object_fixture("garage.json", DOMAIN)).to_dict()
+
+
+@pytest.fixture
+def mock_config_entry(auth_time: datetime, vehicle: dict[str, Any]) -> MockConfigEntry:
     """Mock a Ford Connect config entry."""
     return MockConfigEntry(
         domain=DOMAIN,
@@ -120,8 +126,7 @@ def mock_config_entry(auth_time: datetime) -> MockConfigEntry:
                 "expires_in": 3600,
                 "expires_at": (NOW + timedelta(hours=1)).timestamp(),
             },
-            "make": "Ford",
-            "model": "Puma",
+            "vehicle": vehicle,
         },
     )
 
