@@ -56,13 +56,28 @@ under **Settings > Repairs** asks you to sign in again; the vehicle keeps
 updating until then. If Ford rejects the sign-in earlier, Home Assistant
 asks for it under **Settings > Devices & services**.
 
-To switch to another Ford application, add its client ID and secret
-under **Settings > Devices & services > Application credentials**, then
-choose **Reconfigure** on the integration entry and pick the new
-credentials. The entry, its entities and their history stay; the
-vehicle must be the same one. The old credentials can be removed once
-no entry uses them. Reconfigure also reads the vehicle's make and model
-again.
+### Changing the client secret or the Ford application
+
+Home Assistant stores the client ID and secret as application
+credentials. These cannot be edited, and cannot be deleted while an
+entry uses them. A new secret, or a new Ford application, therefore
+goes in as a second set of credentials:
+
+1. Go to **Settings > Devices & services**, open the menu in the top
+   right and choose **Application credentials**. Add the new client ID
+   and secret for **Ford Connect**. For a new Ford application, first
+   add your Home Assistant URL followed by `/auth/ford_connect/callback`
+   as its redirect URL in the Ford Developer Portal.
+2. Open the Ford Connect entry and choose **Reconfigure**. Reauth, from
+   **Settings > Repairs** or a failed sign-in, works the same way.
+3. Pick the new credentials when asked, then sign in with Ford. With
+   only one set of credentials there is no choice: that one is used.
+4. Delete the old credentials under **Application credentials**; no
+   entry uses them any more.
+
+The entry, its entities and their history stay. The vehicle must be the
+same one; signing in for another vehicle aborts. Reconfigure also reads
+the vehicle's make and model again.
 
 ## Entities
 
