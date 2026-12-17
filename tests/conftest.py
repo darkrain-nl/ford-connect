@@ -120,6 +120,8 @@ def mock_config_entry(auth_time: datetime) -> MockConfigEntry:
                 "expires_in": 3600,
                 "expires_at": (NOW + timedelta(hours=1)).timestamp(),
             },
+            "make": "Ford",
+            "model": "Puma",
         },
     )
 

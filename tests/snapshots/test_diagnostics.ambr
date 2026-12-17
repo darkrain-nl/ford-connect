@@ -4,6 +4,8 @@
     'config_entry': dict({
       'data': dict({
         'auth_implementation': 'ford_connect',
+        'make': 'Ford',
+        'model': 'Puma',
         'token': '**REDACTED**',
       }),
       'disabled_by': None,
@@ -354,15 +356,6 @@
         }),
       }),
       'update_time': '2026-12-16T17:01:42.535000+00:00',
-    }),
-    'vehicle': dict({
-      'color': 'ELECTRIC YELLOW 3C',
-      'engine_type': 'BEV',
-      'make': 'Ford',
-      'model_name': 'Puma',
-      'model_year': '2027',
-      'nick_name': None,
-      'vin': '**REDACTED**',
     }),
   })
 # ---

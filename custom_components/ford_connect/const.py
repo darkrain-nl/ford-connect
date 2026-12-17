@@ -2,6 +2,8 @@
 
 DOMAIN = "ford_connect"
 
+CONF_MAKE = "make"
+
 OAUTH2_AUTHORIZE = "https://api.vehicle.ford.com/fcon-public/v1/auth/init"
 OAUTH2_TOKEN = (
     "https://api.vehicle.ford.com/dah2vb2cprod.onmicrosoft.com/oauth2/v2.0/token"

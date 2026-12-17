@@ -7,12 +7,12 @@ from typing import Any, override
 from aiofordconnect import FordConnect, FordConnectError
 
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigFlowResult
-from homeassistant.const import CONF_ACCESS_TOKEN, CONF_TOKEN
+from homeassistant.const import CONF_ACCESS_TOKEN, CONF_MODEL, CONF_TOKEN
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.config_entry_oauth2_flow import AbstractOAuth2FlowHandler
 
 from .api import AsyncConfigFlowAuth
-from .const import DOMAIN
+from .const import CONF_MAKE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -50,7 +50,7 @@ class OAuth2FlowHandler(AbstractOAuth2FlowHandler, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         return self.async_create_entry(
             title=vehicle.nick_name or f"{vehicle.make} {vehicle.model_name}",
-            data=data,
+            data={**data, CONF_MAKE: vehicle.make, CONF_MODEL: vehicle.model_name},
         )
 
     async def async_step_reauth(
