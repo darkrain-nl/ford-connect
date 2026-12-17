@@ -56,6 +56,14 @@ under **Settings > Repairs** asks you to sign in again; the vehicle keeps
 updating until then. If Ford rejects the sign-in earlier, Home Assistant
 asks for it under **Settings > Devices & services**.
 
+To switch to another Ford application, add its client ID and secret
+under **Settings > Devices & services > Application credentials**, then
+choose **Reconfigure** on the integration entry and pick the new
+credentials. The entry, its entities and their history stay; the
+vehicle must be the same one. The old credentials can be removed once
+no entry uses them. Reconfigure also reads the vehicle's make and model
+again.
+
 ## Entities
 
 The integration adds one device for the vehicle, named after it, with

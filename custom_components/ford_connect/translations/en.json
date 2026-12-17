@@ -8,6 +8,7 @@
             "cannot_connect": "Failed to connect",
             "missing_configuration": "The component is not configured. Please follow the documentation.",
             "reauth_successful": "Re-authentication was successful",
+            "reconfigure_successful": "Reconfiguration was successful",
             "wrong_vehicle": "The account you signed in with gave access to a different vehicle."
         },
         "create_entry": {
