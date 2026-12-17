@@ -103,6 +103,8 @@ it and your diagnostics so it can be supported.
 - **Charge status**: the charging state as the vehicle shows it.
 - **Charging power**: the charger's output, its voltage times its
   current.
+- **Time to full charge**: when the battery will be full, while it is
+  charging.
 - **Next departure**: the next enabled departure time from the FordPass
   app, or unknown when departure times are off.
 - **Odometer**: never goes down. A reading of zero or lower than the
@@ -112,6 +114,9 @@ it and your diagnostics so it can be supported.
 Diagnostic sensors:
 
 - **12 V battery**: the state of charge of the 12 V battery.
+- **12 V battery voltage**.
+- **Tire pressure front left, front right, rear left, rear right**: one
+  per wheel the vehicle reports.
 - **Last update**: when Ford last received data from the vehicle.
 
 ### Binary sensors
@@ -123,6 +128,11 @@ Diagnostic sensors:
 - **Plug**: on when a charging cable is connected.
 - **Tire pressure**: on when a tire pressure is low or the tire pressure
   system reports a fault.
+
+### Calendar
+
+**Departures**: every enabled departure time from the FordPass app, as
+an event without duration. Empty when departure times are off.
 
 ### Device tracker
 

@@ -17,6 +17,7 @@ from .coordinator import FordConnectConfigEntry, FordConnectDataUpdateCoordinato
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
+    Platform.CALENDAR,
     Platform.DEVICE_TRACKER,
     Platform.SENSOR,
 ]

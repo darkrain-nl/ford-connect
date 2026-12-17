@@ -1,0 +1,72 @@
+"""Support for Ford Connect calendars."""
+
+from datetime import datetime
+from typing import override
+
+from aiofordconnect import Feature
+
+from homeassistant.components.calendar import CalendarEntity, CalendarEvent
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
+
+from .coordinator import FordConnectConfigEntry, FordConnectDataUpdateCoordinator
+from .entity import FordConnectEntity, departure_schedules
+
+PARALLEL_UPDATES = 0
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: FordConnectConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Set up Ford Connect calendars from a config entry."""
+    if Feature.DEPARTURE_SCHEDULE in entry.runtime_data.features:
+        async_add_entities([FordConnectDepartureCalendar(entry.runtime_data)])
+
+
+class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
+    """Defines the departure times set in the FordPass app."""
+
+    _attr_translation_key = "departures"
+
+    def __init__(self, coordinator: FordConnectDataUpdateCoordinator) -> None:
+        """Initialize the calendar."""
+        super().__init__(coordinator, "departures")
+
+    @property
+    @override
+    def event(self) -> CalendarEvent | None:
+        """Return the next departure."""
+        if (
+            schedules := departure_schedules(self.coordinator.data.telemetry.metrics)
+        ) is None or (departure := schedules.next_departure(dt_util.now())) is None:
+            return None
+        return _departure_event(departure)
+
+    @override
+    async def async_get_events(
+        self, hass: HomeAssistant, start_date: datetime, end_date: datetime
+    ) -> list[CalendarEvent]:
+        """Return the departures between two moments."""
+        if (
+            schedules := departure_schedules(self.coordinator.data.telemetry.metrics)
+        ) is None:
+            return []
+        return [
+            _departure_event(departure)
+            for departure in schedules.departures(
+                dt_util.as_local(start_date), end_date
+            )
+        ]
+
+
+def _departure_event(departure: datetime) -> CalendarEvent:
+    """Return a departure as a calendar event without duration."""
+    return CalendarEvent(
+        start=departure,
+        end=departure,
+        summary="Departure",
+        uid=departure.isoformat(),
+    )

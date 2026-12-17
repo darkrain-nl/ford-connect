@@ -1,19 +1,10 @@
 """Support for Ford Connect binary sensors."""
 
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import override
 
-from aiofordconnect import (
-    Feature,
-    LockStatus,
-    Metric,
-    Metrics,
-    OpenStatus,
-    PlugStatus,
-    TirePressureSystemStatus,
-    VehicleDoor,
-)
+from aiofordconnect import Feature, Metric, OpenStatus, PlugStatus
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -32,14 +23,6 @@ from .entity import FordConnectEntity, value_of
 
 PARALLEL_UPDATES = 0
 
-UNLOCKED: dict[LockStatus, bool | None] = {
-    LockStatus.UNKNOWN: None,
-    LockStatus.LOCKED: False,
-    LockStatus.UNLOCKED: True,
-    LockStatus.DOUBLE_LOCKED: False,
-    LockStatus.NO_LOCKABLE_DEVICE: None,
-    LockStatus.UNRECOGNIZED: None,
-}
 OPEN: dict[OpenStatus, bool | None] = {
     OpenStatus.UNKNOWN: None,
     OpenStatus.CLOSED: False,
@@ -52,16 +35,6 @@ PLUGGED_IN: dict[PlugStatus, bool | None] = {
     PlugStatus.CONNECTED: True,
     PlugStatus.UNRECOGNIZED: None,
 }
-TIRE_PRESSURE_PROBLEM: dict[TirePressureSystemStatus, bool | None] = {
-    TirePressureSystemStatus.UNKNOWN: None,
-    TirePressureSystemStatus.UNSUPPORTED: None,
-    TirePressureSystemStatus.NORMAL_OPERATION: False,
-    TirePressureSystemStatus.NOT_TRAINED: None,
-    TirePressureSystemStatus.SYSTEM_FAULT: True,
-    TirePressureSystemStatus.SENSOR_FAULT: True,
-    TirePressureSystemStatus.LOW_TIRE_PRESSURE: True,
-    TirePressureSystemStatus.UNRECOGNIZED: None,
-}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -72,31 +45,14 @@ class FordConnectBinarySensorEntityDescription(BinarySensorEntityDescription):
     value_fn: Callable[[FordConnectData], bool | None]
 
 
-def _any(states: Iterable[bool | None]) -> bool | None:
-    """Return whether any reported state is on, None if none is reported."""
-    if not (reported := [state for state in states if state is not None]):
-        return None
-    return any(reported)
-
-
 def _state[T](table: Mapping[T, bool | None], metric: Metric[T] | None) -> bool | None:
     """Return the table's state for a metric, None if it is unreported."""
     return None if (value := value_of(metric)) is None else table[value]
 
 
-def _unlocked(metrics: Metrics) -> bool | None:
-    """Return whether the vehicle is unlocked, from its all doors entry."""
-    return _state(
-        UNLOCKED,
-        next(
-            (
-                lock
-                for lock in metrics.door_lock_status
-                if lock.vehicle_door is VehicleDoor.ALL_DOORS
-            ),
-            None,
-        ),
-    )
+def _unlocked(locked: bool | None) -> bool | None:
+    """Return the lock sensor's state, on meaning unlocked."""
+    return None if locked is None else not locked
 
 
 BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
@@ -104,16 +60,14 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
         key="lock",
         feature=Feature.DOOR_LOCK,
         device_class=BinarySensorDeviceClass.LOCK,
-        value_fn=lambda data: _unlocked(data.telemetry.metrics),
+        value_fn=lambda data: _unlocked(data.telemetry.metrics.is_locked),
     ),
     FordConnectBinarySensorEntityDescription(
         key="doors",
         feature=Feature.DOORS,
         translation_key="doors",
         device_class=BinarySensorDeviceClass.DOOR,
-        value_fn=lambda data: _any(
-            OPEN[door.value] for door in data.telemetry.metrics.door_status
-        ),
+        value_fn=lambda data: data.telemetry.metrics.any_door_open,
     ),
     FordConnectBinarySensorEntityDescription(
         key="hood",
@@ -127,9 +81,7 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
         feature=Feature.WINDOWS,
         translation_key="windows",
         device_class=BinarySensorDeviceClass.WINDOW,
-        value_fn=lambda data: _any(
-            window.is_open for window in data.telemetry.metrics.window_status
-        ),
+        value_fn=lambda data: data.telemetry.metrics.any_window_open,
     ),
     FordConnectBinarySensorEntityDescription(
         key="plug",
@@ -144,10 +96,7 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
         feature=Feature.TIRE_PRESSURE,
         translation_key="tire_pressure",
         device_class=BinarySensorDeviceClass.PROBLEM,
-        value_fn=lambda data: _any(
-            TIRE_PRESSURE_PROBLEM[status.value]
-            for status in data.telemetry.metrics.tire_pressure_system_status
-        ),
+        value_fn=lambda data: data.telemetry.metrics.tire_pressure_problem,
     ),
 )
 

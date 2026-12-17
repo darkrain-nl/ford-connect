@@ -1,0 +1,57 @@
+# serializer version: 1
+# name: test_calendar[calendar.ford_puma_departures-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('ford_connect', 'WF0FXXTESTVIN0001')]>,
+    'disabled_by': None,
+    'domain': 'calendar',
+    'entity_category': None,
+    'entity_id': 'calendar.ford_puma_departures',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Departures',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Departures',
+    'platform': 'ford_connect',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'departures',
+    'unique_id': 'WF0FXXTESTVIN0001_departures',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_calendar[calendar.ford_puma_departures-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
+      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
+      <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-12-17 18:50:00',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ford Puma Departures',
+      <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
+      <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Departure',
+      <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-12-17 18:50:00',
+    }),
+    'context': <ANY>,
+    'entity_id': 'calendar.ford_puma_departures',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---

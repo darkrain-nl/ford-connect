@@ -39,9 +39,17 @@
                 "name": "Windows"
             }
         },
+        "calendar": {
+            "departures": {
+                "name": "Departures"
+            }
+        },
         "sensor": {
             "battery_12v": {
                 "name": "12 V battery"
+            },
+            "battery_12v_voltage": {
+                "name": "12 V battery voltage"
             },
             "charge_status": {
                 "name": "Charge status",
@@ -79,6 +87,21 @@
             },
             "state_of_charge": {
                 "name": "State of charge"
+            },
+            "time_to_full_charge": {
+                "name": "Time to full charge"
+            },
+            "tire_pressure_front_left": {
+                "name": "Tire pressure front left"
+            },
+            "tire_pressure_front_right": {
+                "name": "Tire pressure front right"
+            },
+            "tire_pressure_rear_left": {
+                "name": "Tire pressure rear left"
+            },
+            "tire_pressure_rear_right": {
+                "name": "Tire pressure rear right"
             }
         }
     },

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import override
 
-from aiofordconnect import ChargeDisplayStatus, Feature, Metrics
+from aiofordconnect import ChargeDisplayStatus, Feature, Metrics, VehicleWheel
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -16,8 +16,10 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    UnitOfElectricPotential,
     UnitOfLength,
     UnitOfPower,
+    UnitOfPressure,
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
@@ -30,7 +32,7 @@ from .coordinator import (
     FordConnectData,
     FordConnectDataUpdateCoordinator,
 )
-from .entity import FordConnectEntity, value_of
+from .entity import FordConnectEntity, departure_schedules, value_of
 
 PARALLEL_UPDATES = 0
 
@@ -57,20 +59,16 @@ def _charge_status(metrics: Metrics) -> str | None:
     return status.lower()
 
 
-def _charging_power(metrics: Metrics) -> float | None:
-    """Return the charger's output power from its voltage and current."""
-    if (voltage := value_of(metrics.xev_battery_charger_voltage_output)) is None or (
-        current := value_of(metrics.xev_battery_charger_current_output)
-    ) is None:
-        return None
-    return voltage * current
+def _tire_pressure(
+    wheel: VehicleWheel,
+) -> Callable[[FordConnectData], StateType | datetime]:
+    """Return a reader for one wheel's tire pressure."""
+    return lambda data: value_of(data.telemetry.metrics.tire_pressures.get(wheel))
 
 
 def _next_departure(metrics: Metrics) -> datetime | None:
     """Return the next departure set in the FordPass app."""
-    if (configurations := metrics.configurations) is None or (
-        schedules := value_of(configurations.xev_departure_schedules_setting)
-    ) is None:
+    if (schedules := departure_schedules(metrics)) is None:
         return None
     return schedules.next_departure(dt_util.now())
 
@@ -117,7 +115,14 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfPower.WATT,
         suggested_unit_of_measurement=UnitOfPower.KILO_WATT,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda data: _charging_power(data.telemetry.metrics),
+        value_fn=lambda data: data.telemetry.metrics.charging_power,
+    ),
+    FordConnectSensorEntityDescription(
+        key="time_to_full_charge",
+        feature=Feature.CHARGING,
+        translation_key="time_to_full_charge",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda data: data.telemetry.metrics.charge_end_time,
     ),
     FordConnectSensorEntityDescription(
         key="next_departure",
@@ -134,6 +139,17 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: value_of(data.telemetry.metrics.battery_state_of_charge),
+    ),
+    FordConnectSensorEntityDescription(
+        key="battery_12v_voltage",
+        feature=Feature.LOW_VOLTAGE_BATTERY,
+        translation_key="battery_12v_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: value_of(data.telemetry.metrics.battery_voltage),
     ),
     FordConnectSensorEntityDescription(
         key="odometer",
@@ -165,6 +181,58 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
 )
 
 
+TIRE_SENSORS: dict[VehicleWheel, FordConnectSensorEntityDescription] = {
+    VehicleWheel.FRONT_LEFT: FordConnectSensorEntityDescription(
+        key="tire_pressure_front_left",
+        feature=Feature.TIRE_PRESSURE,
+        translation_key="tire_pressure_front_left",
+        device_class=SensorDeviceClass.PRESSURE,
+        native_unit_of_measurement=UnitOfPressure.KPA,
+        suggested_unit_of_measurement=UnitOfPressure.BAR,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_tire_pressure(VehicleWheel.FRONT_LEFT),
+    ),
+    VehicleWheel.FRONT_RIGHT: FordConnectSensorEntityDescription(
+        key="tire_pressure_front_right",
+        feature=Feature.TIRE_PRESSURE,
+        translation_key="tire_pressure_front_right",
+        device_class=SensorDeviceClass.PRESSURE,
+        native_unit_of_measurement=UnitOfPressure.KPA,
+        suggested_unit_of_measurement=UnitOfPressure.BAR,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_tire_pressure(VehicleWheel.FRONT_RIGHT),
+    ),
+    VehicleWheel.REAR_LEFT: FordConnectSensorEntityDescription(
+        key="tire_pressure_rear_left",
+        feature=Feature.TIRE_PRESSURE,
+        translation_key="tire_pressure_rear_left",
+        device_class=SensorDeviceClass.PRESSURE,
+        native_unit_of_measurement=UnitOfPressure.KPA,
+        suggested_unit_of_measurement=UnitOfPressure.BAR,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_tire_pressure(VehicleWheel.REAR_LEFT),
+    ),
+    VehicleWheel.REAR_RIGHT: FordConnectSensorEntityDescription(
+        key="tire_pressure_rear_right",
+        feature=Feature.TIRE_PRESSURE,
+        translation_key="tire_pressure_rear_right",
+        device_class=SensorDeviceClass.PRESSURE,
+        native_unit_of_measurement=UnitOfPressure.KPA,
+        suggested_unit_of_measurement=UnitOfPressure.BAR,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_tire_pressure(VehicleWheel.REAR_RIGHT),
+    ),
+}
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: FordConnectConfigEntry,
@@ -176,6 +244,11 @@ async def async_setup_entry(
         for description in SENSORS
         if description.feature is None
         or description.feature in entry.runtime_data.features
+    )
+    async_add_entities(
+        FordConnectSensor(entry.runtime_data, description)
+        for wheel, description in TIRE_SENSORS.items()
+        if wheel in entry.runtime_data.data.telemetry.metrics.tire_pressures
     )
 
 

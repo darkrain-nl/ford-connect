@@ -203,9 +203,14 @@ SHARED_ENTITIES = [
     "binary_sensor.ford_puma_windows",
     "device_tracker.ford_puma",
     "sensor.ford_puma_12_v_battery",
+    "sensor.ford_puma_12_v_battery_voltage",
     "sensor.ford_puma_last_update",
     "sensor.ford_puma_odometer",
     "sensor.ford_puma_outside_temperature",
+    "sensor.ford_puma_tire_pressure_front_left",
+    "sensor.ford_puma_tire_pressure_front_right",
+    "sensor.ford_puma_tire_pressure_rear_left",
+    "sensor.ford_puma_tire_pressure_rear_right",
 ]
 
 
@@ -226,7 +231,7 @@ async def test_supported_entities(
     init_integration: MockConfigEntry,
 ) -> None:
     """Test an electric vehicle gets every entity and no repair issue."""
-    assert len(_entity_ids(entity_registry, init_integration)) == 16
+    assert len(_entity_ids(entity_registry, init_integration)) == 23
     assert not issue_registry.issues
 
 
@@ -268,16 +273,19 @@ async def test_unreported_metrics(
     del telemetry["metrics"]["hoodStatus"]
     del telemetry["metrics"]["odometer"]
     del telemetry["metrics"]["position"]
+    del telemetry["metrics"]["tirePressure"][3]
     mock_config_entry.add_to_hass(hass)
 
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
 
     entity_ids = _entity_ids(entity_registry, mock_config_entry)
-    assert len(entity_ids) == 13
+    assert len(entity_ids) == 19
     assert "binary_sensor.ford_puma_hood" not in entity_ids
     assert ODOMETER not in entity_ids
     assert "device_tracker.ford_puma" not in entity_ids
+    assert "sensor.ford_puma_tire_pressure_rear_left" in entity_ids
+    assert "sensor.ford_puma_tire_pressure_rear_right" not in entity_ids
 
 
 async def test_vehicle_read_once_for_older_entry(
