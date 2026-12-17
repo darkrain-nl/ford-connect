@@ -1,6 +1,6 @@
 """Base entity for Ford Connect vehicles."""
 
-from aiofordconnect import DepartureSchedules, Metric, Metrics
+from aiofordconnect import Metric
 
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -22,10 +22,3 @@ class FordConnectEntity(CoordinatorEntity[FordConnectDataUpdateCoordinator]):
 def value_of[T](metric: Metric[T] | None) -> T | None:
     """Return a metric's value, None if the vehicle did not report it."""
     return None if metric is None else metric.value
-
-
-def departure_schedules(metrics: Metrics) -> DepartureSchedules | None:
-    """Return the departure schedules, None if the vehicle sent none."""
-    if (configurations := metrics.configurations) is None:
-        return None
-    return value_of(configurations.xev_departure_schedules_setting)

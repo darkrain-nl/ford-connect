@@ -1,15 +1,12 @@
 """Test the Ford Connect binary sensor platform."""
 
-from enum import StrEnum
 from typing import Any
 
-from aiofordconnect import OpenStatus, PlugStatus
 from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, snapshot_platform
 from syrupy.assertion import SnapshotAssertion
 
-from custom_components.ford_connect.binary_sensor import OPEN, PLUGGED_IN
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -77,17 +74,3 @@ async def test_nothing_reported(
     assert {state.state for state in hass.states.async_all("binary_sensor")} == {
         STATE_UNKNOWN
     }
-
-
-@pytest.mark.parametrize(
-    ("table", "statuses"),
-    [
-        (OPEN, OpenStatus),
-        (PLUGGED_IN, PlugStatus),
-    ],
-)
-def test_state_tables_cover_every_status(
-    table: dict[StrEnum, bool | None], statuses: type[StrEnum]
-) -> None:
-    """Test every status Ford can report has an explicit state."""
-    assert table.keys() == set(statuses)

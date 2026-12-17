@@ -59,7 +59,7 @@ class OAuth2FlowHandler(AbstractOAuth2FlowHandler, domain=DOMAIN):
             )
         self._abort_if_unique_id_configured()
         return self.async_create_entry(
-            title=vehicle.nick_name or f"{vehicle.make} {vehicle.model_name}",
+            title=vehicle.display_name,
             data=entry_data,
         )
 

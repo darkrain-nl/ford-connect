@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .coordinator import FordConnectConfigEntry, FordConnectDataUpdateCoordinator
-from .entity import FordConnectEntity, departure_schedules
+from .entity import FordConnectEntity
 
 PARALLEL_UPDATES = 0
 
@@ -40,7 +40,7 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
     def event(self) -> CalendarEvent | None:
         """Return the next departure."""
         if (
-            schedules := departure_schedules(self.coordinator.data.telemetry.metrics)
+            schedules := self.coordinator.data.telemetry.metrics.departure_schedules
         ) is None or (departure := schedules.next_departure(dt_util.now())) is None:
             return None
         return _departure_event(departure)
@@ -51,7 +51,7 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
     ) -> list[CalendarEvent]:
         """Return the departures between two moments."""
         if (
-            schedules := departure_schedules(self.coordinator.data.telemetry.metrics)
+            schedules := self.coordinator.data.telemetry.metrics.departure_schedules
         ) is None:
             return []
         return [

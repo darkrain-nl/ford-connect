@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import FordConnectConfigEntry, FordConnectDataUpdateCoordinator
-from .entity import FordConnectEntity, value_of
+from .entity import FordConnectEntity
 
 PARALLEL_UPDATES = 0
 
@@ -36,11 +36,7 @@ class FordConnectTracker(FordConnectEntity, TrackerEntity):
     @property
     def _location(self) -> Location | None:
         """Return the vehicle's last GPS fix."""
-        if (
-            position := value_of(self.coordinator.data.telemetry.metrics.position)
-        ) is None:
-            return None
-        return position.location
+        return self.coordinator.data.telemetry.metrics.location
 
     @property
     @override

@@ -1,10 +1,10 @@
 """Support for Ford Connect binary sensors."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import override
 
-from aiofordconnect import Feature, Metric, OpenStatus, PlugStatus
+from aiofordconnect import Feature
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -19,22 +19,9 @@ from .coordinator import (
     FordConnectData,
     FordConnectDataUpdateCoordinator,
 )
-from .entity import FordConnectEntity, value_of
+from .entity import FordConnectEntity
 
 PARALLEL_UPDATES = 0
-
-OPEN: dict[OpenStatus, bool | None] = {
-    OpenStatus.UNKNOWN: None,
-    OpenStatus.CLOSED: False,
-    OpenStatus.AJAR: True,
-    OpenStatus.UNRECOGNIZED: None,
-}
-PLUGGED_IN: dict[PlugStatus, bool | None] = {
-    PlugStatus.UNKNOWN: None,
-    PlugStatus.DISCONNECTED: False,
-    PlugStatus.CONNECTED: True,
-    PlugStatus.UNRECOGNIZED: None,
-}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -43,11 +30,6 @@ class FordConnectBinarySensorEntityDescription(BinarySensorEntityDescription):
 
     feature: Feature
     value_fn: Callable[[FordConnectData], bool | None]
-
-
-def _state[T](table: Mapping[T, bool | None], metric: Metric[T] | None) -> bool | None:
-    """Return the table's state for a metric, None if it is unreported."""
-    return None if (value := value_of(metric)) is None else table[value]
 
 
 def _unlocked(locked: bool | None) -> bool | None:
@@ -74,7 +56,7 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
         feature=Feature.HOOD,
         translation_key="hood",
         device_class=BinarySensorDeviceClass.OPENING,
-        value_fn=lambda data: _state(OPEN, data.telemetry.metrics.hood_status),
+        value_fn=lambda data: data.telemetry.metrics.hood_open,
     ),
     FordConnectBinarySensorEntityDescription(
         key="windows",
@@ -87,9 +69,7 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
         key="plug",
         feature=Feature.CHARGING,
         device_class=BinarySensorDeviceClass.PLUG,
-        value_fn=lambda data: _state(
-            PLUGGED_IN, data.telemetry.metrics.xev_plug_charger_status
-        ),
+        value_fn=lambda data: data.telemetry.metrics.is_plugged_in,
     ),
     FordConnectBinarySensorEntityDescription(
         key="tire_pressure",

@@ -32,7 +32,7 @@ from .coordinator import (
     FordConnectData,
     FordConnectDataUpdateCoordinator,
 )
-from .entity import FordConnectEntity, departure_schedules, value_of
+from .entity import FordConnectEntity, value_of
 
 PARALLEL_UPDATES = 0
 
@@ -68,7 +68,7 @@ def _tire_pressure(
 
 def _next_departure(metrics: Metrics) -> datetime | None:
     """Return the next departure set in the FordPass app."""
-    if (schedules := departure_schedules(metrics)) is None:
+    if (schedules := metrics.departure_schedules) is None:
         return None
     return schedules.next_departure(dt_util.now())
 
@@ -248,7 +248,7 @@ async def async_setup_entry(
     async_add_entities(
         FordConnectSensor(entry.runtime_data, description)
         for wheel, description in TIRE_SENSORS.items()
-        if wheel in entry.runtime_data.data.telemetry.metrics.tire_pressures
+        if wheel in entry.runtime_data.wheels
     )
 
 
