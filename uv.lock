@@ -36,15 +36,15 @@ wheels = [
 
 [[package]]
 name = "aiofordconnect"
-version = "0.2.0"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "mashumaro" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/76/5c/9d64c41d2a1f066d2e5f3e3e58f703d301b4c3db3164f6882e7190d178cd/aiofordconnect-0.2.0.tar.gz", hash = "sha256:f10f380bde86b11f5e5fb247a99619f4af79671d28dc406fd2f085eb98f4ea26", size = 110937, upload-time = "2026-12-17T12:43:39.755Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b9/95/1e2a81604378c917bb6c2f04f80a7dbdbefbc7afe499a5cd5000fa77cffa/aiofordconnect-0.4.0.tar.gz", hash = "sha256:1a9c350ea52a7d9fc282a62a9386152624abc249b170cb0f52231b2dad46e921", size = 115357, upload-time = "2026-12-17T13:37:56.041Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0a/9c/114f84afe32e8b7e12ea4db01bbad16e25813251e9d906f87ab9aab71fa6/aiofordconnect-0.2.0-py3-none-any.whl", hash = "sha256:ddbc02b7922f3c571699e836de405a7155e8e16089f5853ba99d2e3715d97ba0", size = 13873, upload-time = "2026-12-17T12:43:38.634Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/01/5424f4a0c9b5c0d1a588c4a7c58fa15ccf48ceb973146566bb1fa13aaa7c/aiofordconnect-0.4.0-py3-none-any.whl", hash = "sha256:549d323383eb2dbf8c2cf10a3288d9354483cc0f72eadaeef61c064903144d62", size = 16226, upload-time = "2026-12-17T13:37:54.894Z" },
 ]
 
 [[package]]
@@ -1077,7 +1077,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aiofordconnect", specifier = "==0.2.0" },
+    { name = "aiofordconnect", specifier = "==0.4.0" },
     { name = "mypy", specifier = ">=1.11" },
     { name = "pytest-cov", specifier = ">=5" },
     { name = "pytest-homeassistant", specifier = "==2026.12.2" },
