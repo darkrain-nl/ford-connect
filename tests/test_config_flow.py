@@ -76,6 +76,8 @@ async def test_full_flow(
     assert result["result"].unique_id == MOCK_VIN
     assert result["data"]["auth_implementation"] == DOMAIN
     assert result["data"]["token"]["refresh_token"] == "mock-refresh-token"
+    assert result["data"]["make"] == "Ford"
+    assert result["data"]["model"] == "Puma"
     assert aioclient_mock.mock_calls[-1][2] == {
         "grant_type": "authorization_code",
         "code": "abcd",

@@ -42,9 +42,10 @@ async def test_setup_and_unload_entry(
 async def test_device_info(
     hass: HomeAssistant,
     device_registry: dr.DeviceRegistry,
+    mock_ford_connect: MagicMock,
     init_integration: MockConfigEntry,
 ) -> None:
-    """Test the vehicle is registered under its VIN."""
+    """Test the vehicle is registered from the entry, without the garage."""
     device = device_registry.async_get_device_by_identifier(
         (DOMAIN, MOCK_VIN), init_integration.entry_id
     )
@@ -54,6 +55,7 @@ async def test_device_info(
     assert device.manufacturer == "Ford"
     assert device.model == "Puma"
     assert device.serial_number == MOCK_VIN
+    mock_ford_connect.async_get_vehicle.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -72,8 +74,8 @@ async def test_setup_fails(
     error: FordConnectError,
     state: ConfigEntryState,
 ) -> None:
-    """Test the garage failing at setup retries, or starts reauth."""
-    mock_ford_connect.async_get_vehicle.side_effect = error
+    """Test telemetry failing at setup retries, or starts reauth."""
+    mock_ford_connect.async_get_telemetry.side_effect = error
     mock_config_entry.add_to_hass(hass)
 
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
