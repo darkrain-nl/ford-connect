@@ -10,6 +10,10 @@ from pytest_homeassistant.typing import ClientSessionGenerator
 from yarl import URL
 
 from custom_components.ford_connect.const import DOMAIN, OAUTH2_AUTHORIZE, OAUTH2_TOKEN
+from homeassistant.components.application_credentials import (
+    ClientCredential,
+    async_import_client_credential,
+)
 from homeassistant.config_entries import SOURCE_USER, ConfigFlowResult
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -26,13 +30,14 @@ async def _authorize(
     hass_client_no_auth: ClientSessionGenerator,
     aioclient_mock: AiohttpClientMocker,
     result: ConfigFlowResult,
+    client_id: str = CLIENT_ID,
 ) -> ConfigFlowResult:
     """Sign in at Ford and return the flow's next result."""
     assert result["type"] is FlowResultType.EXTERNAL_STEP
     authorize_url = URL(result["url"])
     assert str(authorize_url.with_query(None)) == OAUTH2_AUTHORIZE
     assert authorize_url.query["response_type"] == "code"
-    assert authorize_url.query["client_id"] == CLIENT_ID
+    assert authorize_url.query["client_id"] == client_id
     assert authorize_url.query["redirect_uri"] == REDIRECT_URI
     assert len(authorize_url.query["state"]) == 16
 
@@ -249,3 +254,63 @@ async def test_reauth(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == reason
     assert mock_config_entry.unique_id == MOCK_VIN
+
+
+@pytest.mark.usefixtures("current_request_with_host")
+@pytest.mark.parametrize(
+    ("vin", "reason", "model"),
+    [
+        (MOCK_VIN, "reconfigure_successful", "Puma Gen-E"),
+        ("WF0FXXOTHERVIN001", "wrong_vehicle", "Puma"),
+    ],
+)
+async def test_reconfigure(
+    hass: HomeAssistant,
+    hass_client_no_auth: ClientSessionGenerator,
+    aioclient_mock: AiohttpClientMocker,
+    mock_ford_connect: MagicMock,
+    mock_config_entry: MockConfigEntry,
+    vin: str,
+    reason: str,
+    model: str,
+) -> None:
+    """Test reconfigure reads the same vehicle's identity again."""
+    mock_ford_connect.async_get_vehicle.return_value.vin = vin
+    mock_ford_connect.async_get_vehicle.return_value.model_name = "Puma Gen-E"
+    mock_config_entry.add_to_hass(hass)
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+
+    result = await _authorize(hass, hass_client_no_auth, aioclient_mock, result)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == reason
+    assert mock_config_entry.data["model"] == model
+    assert mock_config_entry.title == MOCK_TITLE
+
+
+@pytest.mark.usefixtures("current_request_with_host")
+async def test_reconfigure_new_credentials(
+    hass: HomeAssistant,
+    hass_client_no_auth: ClientSessionGenerator,
+    aioclient_mock: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """Test reconfigure moves the entry to another Ford application."""
+    await async_import_client_credential(
+        hass, DOMAIN, ClientCredential("new-client-id", "new-secret"), "new_app"
+    )
+    mock_config_entry.add_to_hass(hass)
+    result = await mock_config_entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "pick_implementation"
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"implementation": "new_app"}
+    )
+    result = await _authorize(
+        hass, hass_client_no_auth, aioclient_mock, result, "new-client-id"
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_config_entry.data["auth_implementation"] == "new_app"
