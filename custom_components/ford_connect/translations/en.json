@@ -1,0 +1,108 @@
+{
+    "application_credentials": {
+        "description": "Create an application in the [Ford Developer Portal]({more_info_url}) for the FordConnect Query API, with your Home Assistant URL followed by `{callback_path}` as its redirect URL. Then enter its client ID and client secret here."
+    },
+    "config": {
+        "abort": {
+            "already_configured": "Device is already configured",
+            "cannot_connect": "Failed to connect",
+            "missing_configuration": "The component is not configured. Please follow the documentation.",
+            "reauth_successful": "Re-authentication was successful",
+            "wrong_vehicle": "The account you signed in with gave access to a different vehicle."
+        },
+        "create_entry": {
+            "default": "Successfully authenticated"
+        },
+        "step": {
+            "pick_implementation": {
+                "title": "Pick authentication method"
+            },
+            "reauth_confirm": {
+                "description": "Sign in with Ford again to keep your vehicle connected.",
+                "title": "Reauthenticate integration"
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "doors": {
+                "name": "Doors"
+            },
+            "hood": {
+                "name": "Hood"
+            },
+            "tire_pressure": {
+                "name": "Tire pressure"
+            },
+            "windows": {
+                "name": "Windows"
+            }
+        },
+        "sensor": {
+            "battery_12v": {
+                "name": "12 V battery"
+            },
+            "charge_status": {
+                "name": "Charge status",
+                "state": {
+                    "completed": "Completed",
+                    "discharging": "Discharging",
+                    "fault": "Fault",
+                    "in_progress": "Charging",
+                    "not_plugged_in": "Not plugged in",
+                    "not_ready": "Not ready",
+                    "paused": "Paused",
+                    "scheduled": "Scheduled",
+                    "station_not_compatible": "Station not compatible",
+                    "station_not_detected": "Station not detected",
+                    "stopped": "Stopped"
+                }
+            },
+            "charging_power": {
+                "name": "Charging power"
+            },
+            "last_update": {
+                "name": "Last update"
+            },
+            "next_departure": {
+                "name": "Next departure"
+            },
+            "odometer": {
+                "name": "Odometer"
+            },
+            "outside_temperature": {
+                "name": "Outside temperature"
+            },
+            "range": {
+                "name": "Range"
+            },
+            "state_of_charge": {
+                "name": "State of charge"
+            }
+        }
+    },
+    "exceptions": {
+        "authentication_failed": {
+            "message": "Ford rejected the access token"
+        },
+        "rate_limited": {
+            "message": "Ford's rate limit was exceeded"
+        },
+        "update_failed": {
+            "message": "Reading the vehicle from Ford failed: {error}"
+        }
+    },
+    "issues": {
+        "consent_expiring": {
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "description": "Ford's consent for {name} runs out on {date}. Sign in with Ford again to renew it for another year; until then the vehicle keeps updating.",
+                        "title": "Renew Ford consent for {name}"
+                    }
+                }
+            },
+            "title": "Ford consent for {name} runs out on {date}"
+        }
+    }
+}

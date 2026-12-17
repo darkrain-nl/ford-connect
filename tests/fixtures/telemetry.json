@@ -1,0 +1,856 @@
+{
+  "updateTime": "2026-12-16T17:01:42.535Z",
+  "vehicleId": "00000000-0000-4000-8000-000000000001",
+  "vin": "WF0FXXTESTVIN0001",
+  "metrics": {
+    "acceleration": {
+      "oemCorrelationId": "7350",
+      "updateTime": "2026-12-15T12:42:21Z",
+      "value": {
+        "sensorType": "ACCELEROMETER_DATA",
+        "x": -0.36499977,
+        "y": 0.2650013,
+        "z": 0.0
+      }
+    },
+    "acceleratorPedalPosition": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 0.0
+    },
+    "alarmStatus": {
+      "oemCorrelationId": "7380",
+      "tags": {
+        "ALARM_SOURCE": "UNKNOWN"
+      },
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": "DISARMED"
+    },
+    "ambientTemp": {
+      "oemCorrelationId": "7480",
+      "updateTime": "2026-12-16T16:31:54Z",
+      "value": 0.0
+    },
+    "batteryLoadStatus": {
+      "oemCorrelationId": "7382",
+      "updateTime": "2026-12-15T12:55:09Z",
+      "value": "NORMAL_OPERATION",
+      "vehicleBattery": "PRIMARY_BATTERY"
+    },
+    "batteryStateOfCharge": {
+      "oemCorrelationId": "7380",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": 93.0,
+      "vehicleBattery": "PRIMARY_BATTERY"
+    },
+    "batteryVoltage": {
+      "oemCorrelationId": "7481",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": 13.0,
+      "vehicleBattery": "PRIMARY_BATTERY"
+    },
+    "brakePedalStatus": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": "OFF"
+    },
+    "brakeTorque": {
+      "oemCorrelationId": "7380",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": 6108.0
+    },
+    "compassDirection": {
+      "gpsModuleTimestamp": "2026-12-16T16:31:54Z",
+      "oemCorrelationId": "7480",
+      "updateTime": "2026-12-16T16:31:54Z",
+      "value": "NORTH"
+    },
+    "configurations": {
+      "automaticSoftwareUpdateOptInSetting": {
+        "updateTime": "2026-12-01T05:45:30.157238Z",
+        "value": "ON"
+      },
+      "automaticSoftwareUpdateScheduleSetting": {
+        "updateTime": "2026-12-01T05:45:30.157238Z",
+        "value": {
+          "scheduleExecutor": "CLOUD",
+          "scheduleType": "NONE"
+        }
+      },
+      "remoteStartRunDurationSetting": {
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": 0.0
+      },
+      "xevDepartureSchedulesSetting": {
+        "oemCorrelationId": "7481",
+        "updateTime": "2026-12-16T16:32:19Z",
+        "value": {
+          "departureLocations": [
+            {
+              "departureSchedules": [
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "MONDAY",
+                      "timeOfDay": "13:15"
+                    }
+                  },
+                  "scheduleId": "1",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "MONDAY",
+                      "timeOfDay": "13:15"
+                    }
+                  },
+                  "scheduleId": "2",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "TUESDAY",
+                      "timeOfDay": "13:00"
+                    }
+                  },
+                  "scheduleId": "3",
+                  "scheduleStatus": "ON"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Off"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "TUESDAY",
+                      "timeOfDay": "00:00"
+                    }
+                  },
+                  "scheduleId": "4",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "WEDNESDAY",
+                      "timeOfDay": "17:45"
+                    }
+                  },
+                  "scheduleId": "5",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Off"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "WEDNESDAY",
+                      "timeOfDay": "00:00"
+                    }
+                  },
+                  "scheduleId": "6",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "THURSDAY",
+                      "timeOfDay": "18:50"
+                    }
+                  },
+                  "scheduleId": "7",
+                  "scheduleStatus": "ON"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Off"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "THURSDAY",
+                      "timeOfDay": "00:00"
+                    }
+                  },
+                  "scheduleId": "8",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "FRIDAY",
+                      "timeOfDay": "11:00"
+                    }
+                  },
+                  "scheduleId": "9",
+                  "scheduleStatus": "ON"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "FRIDAY",
+                      "timeOfDay": "18:15"
+                    }
+                  },
+                  "scheduleId": "10",
+                  "scheduleStatus": "ON"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "SATURDAY",
+                      "timeOfDay": "17:45"
+                    }
+                  },
+                  "scheduleId": "11",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Off"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "SATURDAY",
+                      "timeOfDay": "00:00"
+                    }
+                  },
+                  "scheduleId": "12",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Medium"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "SUNDAY",
+                      "timeOfDay": "11:00"
+                    }
+                  },
+                  "scheduleId": "13",
+                  "scheduleStatus": "OFF"
+                },
+                {
+                  "desiredCabinTemperatureSetting": {
+                    "measuredTemperature": 0.0,
+                    "relativeTemperature": 0.0
+                  },
+                  "oemData": {
+                    "chrg_go_t_prcond_d_stat": {
+                      "stringValue": "Off"
+                    }
+                  },
+                  "schedule": {
+                    "scheduleExecutor": "DEVICE",
+                    "scheduleType": "RECURRING",
+                    "timeZone": "LOCAL_TIME",
+                    "weeklySchedule": {
+                      "dayOfWeek": "SUNDAY",
+                      "timeOfDay": "00:00"
+                    }
+                  },
+                  "scheduleId": "14",
+                  "scheduleStatus": "OFF"
+                }
+              ],
+              "locationId": "0"
+            }
+          ],
+          "departureScheduleFeatureStatus": "ON"
+        }
+      }
+    },
+    "displaySystemOfMeasure": {
+      "oemCorrelationId": "7380",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": "METRIC"
+    },
+    "doorLockStatus": [
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "UNLOCKED",
+        "vehicleDoor": "ALL_DOORS"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "UNLOCKED",
+        "vehicleDoor": "UNSPECIFIED_FRONT",
+        "vehicleOccupantRole": "DRIVER",
+        "vehicleSide": "DRIVER"
+      }
+    ],
+    "doorPresenceStatus": [
+      {
+        "oemCorrelationId": "6851",
+        "updateTime": "2026-12-12T19:53:25Z",
+        "value": "UNKNOWN",
+        "vehicleDoor": "UNSPECIFIED_FRONT",
+        "vehicleOccupantRole": "DRIVER",
+        "vehicleSide": "DRIVER"
+      }
+    ],
+    "doorStatus": [
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "CLOSED",
+        "vehicleDoor": "UNSPECIFIED_FRONT",
+        "vehicleOccupantRole": "DRIVER",
+        "vehicleSide": "DRIVER"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "CLOSED",
+        "vehicleDoor": "REAR_LEFT",
+        "vehicleOccupantRole": "PASSENGER",
+        "vehicleSide": "UNKNOWN"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "CLOSED",
+        "vehicleDoor": "UNSPECIFIED_FRONT",
+        "vehicleOccupantRole": "PASSENGER",
+        "vehicleSide": "PASSENGER"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "CLOSED",
+        "vehicleDoor": "REAR_RIGHT",
+        "vehicleOccupantRole": "PASSENGER",
+        "vehicleSide": "UNKNOWN"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "CLOSED",
+        "vehicleDoor": "TAILGATE",
+        "vehicleOccupantRole": "PASSENGER"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "CLOSED",
+        "vehicleDoor": "INNER_TAILGATE",
+        "vehicleOccupantRole": "PASSENGER"
+      }
+    ],
+    "engineSpeed": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 0
+    },
+    "fuelRange": {
+      "oemCorrelationId": "7481",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": 0.0
+    },
+    "gearLeverPosition": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": "PARK"
+    },
+    "heading": {
+      "gpsModuleTimestamp": "2026-12-16T16:31:54Z",
+      "oemCorrelationId": "7480",
+      "updateTime": "2026-12-16T16:31:54Z",
+      "value": {
+        "detectionType": "HEADING_RAW_GNSS",
+        "heading": 351.80002,
+        "uncertainty": 0.0
+      }
+    },
+    "hoodStatus": {
+      "oemCorrelationId": "7380",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": "CLOSED"
+    },
+    "hybridVehicleModeStatus": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": "AUTO_CHARGE_DEPLETE"
+    },
+    "ignitionStatus": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": "OFF"
+    },
+    "odometer": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 779.0
+    },
+    "outsideTemperature": {
+      "oemCorrelationId": "7480",
+      "updateTime": "2026-12-16T16:31:54Z",
+      "value": 9.0
+    },
+    "panicAlarmStatus": {
+      "oemCorrelationId": "7380",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": "UNDEFINED"
+    },
+    "parkingBrakeStatus": {
+      "oemCorrelationId": "7380",
+      "parkingBrakeType": "MECHANICAL",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": "OFF"
+    },
+    "position": {
+      "gpsModuleTimestamp": "2026-12-16T16:31:54Z",
+      "oemCorrelationId": "7480",
+      "updateTime": "2026-12-16T16:31:54Z",
+      "value": {
+        "gdop": 0.0,
+        "gpsCoordinateMethod": "ACTUAL",
+        "gpsDimension": "DIM_3D",
+        "hdop": 0,
+        "location": {
+          "lat": 52.3731,
+          "lon": 4.8922,
+          "alt": 2.0
+        },
+        "pdop": 0,
+        "vdop": 0
+      }
+    },
+    "remoteStartCountdownTimer": {
+      "oemCorrelationId": "7380",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": 0.0
+    },
+    "seatBeltStatus": [
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "UNBUCKLED",
+        "vehicleOccupantRole": "PASSENGER"
+      }
+    ],
+    "speed": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 0.0
+    },
+    "tirePressure": [
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": 264.0,
+        "vehicleWheel": "FRONT_LEFT",
+        "wheelPlacardFront": 206.8428
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": 261.0,
+        "vehicleWheel": "FRONT_RIGHT",
+        "wheelPlacardFront": 206.8428
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": 256.0,
+        "vehicleWheel": "REAR_LEFT",
+        "wheelPlacardRear": 179.26376000000002
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": 252.0,
+        "vehicleWheel": "REAR_RIGHT",
+        "wheelPlacardRear": 179.26376000000002
+      }
+    ],
+    "tirePressureStatus": [
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "NORMAL",
+        "vehicleWheel": "FRONT_LEFT"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "NORMAL",
+        "vehicleWheel": "FRONT_RIGHT"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "NORMAL",
+        "vehicleWheel": "REAR_LEFT"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "NORMAL",
+        "vehicleWheel": "REAR_RIGHT"
+      }
+    ],
+    "tirePressureSystemStatus": [
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": "NORMAL_OPERATION"
+      }
+    ],
+    "torqueAtTransmission": {
+      "oemCorrelationId": "7380",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": 0.0
+    },
+    "tripFuelEconomy": {
+      "oemCorrelationId": "7481",
+      "tripProgress": "TRIP_IN_PROGRESS",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": 0.0
+    },
+    "tripXevBatteryChargeRegenerated": {
+      "oemCorrelationId": "7481",
+      "tripProgress": "TRIP_IN_PROGRESS",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": 0.0
+    },
+    "tripXevBatteryDistanceAccumulated": {
+      "oemCorrelationId": "7481",
+      "tripProgress": "TRIP_IN_PROGRESS",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": 0.0
+    },
+    "tripXevBatteryRangeRegenerated": {
+      "oemCorrelationId": "7481",
+      "tripProgress": "TRIP_IN_PROGRESS",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": 0.0
+    },
+    "vehicleLifeCycleMode": {
+      "oemCorrelationId": "7380",
+      "updateTime": "2026-12-15T12:55:06Z",
+      "value": "NORMAL"
+    },
+    "wheelTorqueStatus": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": "OFF"
+    },
+    "windowStatus": [
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": {
+          "doubleRange": {
+            "lowerBound": 0.0,
+            "upperBound": 0.0
+          }
+        },
+        "vehicleOccupantRole": "PASSENGER",
+        "vehicleSide": "PASSENGER",
+        "vehicleWindow": "UNSPECIFIED_FRONT"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": {
+          "doubleRange": {
+            "lowerBound": 0.0,
+            "upperBound": 0.0
+          }
+        },
+        "vehicleOccupantRole": "PASSENGER",
+        "vehicleSide": "DRIVER",
+        "vehicleWindow": "UNSPECIFIED_REAR"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": {
+          "doubleRange": {
+            "lowerBound": 0.0,
+            "upperBound": 0.0
+          }
+        },
+        "vehicleOccupantRole": "PASSENGER",
+        "vehicleSide": "PASSENGER",
+        "vehicleWindow": "UNSPECIFIED_REAR"
+      },
+      {
+        "oemCorrelationId": "7380",
+        "updateTime": "2026-12-15T12:55:06Z",
+        "value": {
+          "doubleRange": {
+            "lowerBound": 0.0,
+            "upperBound": 0.0
+          }
+        },
+        "vehicleOccupantRole": "DRIVER",
+        "vehicleSide": "DRIVER",
+        "vehicleWindow": "UNSPECIFIED_FRONT"
+      }
+    ],
+    "xevBatteryActualStateOfCharge": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 68.299995
+    },
+    "xevBatteryCapacity": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 50.15
+    },
+    "xevBatteryChargeDisplayStatus": {
+      "oemCorrelationId": "7481",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": "PAUSED",
+      "xevChargeStatusOrigin": "STATION"
+    },
+    "xevBatteryChargerCurrentOutput": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 0.0
+    },
+    "xevBatteryChargerEnergyOutput": {
+      "oemCorrelationId": "7473",
+      "updateTime": "2026-12-16T16:30:19Z",
+      "value": 0.009604222297668457
+    },
+    "xevBatteryChargerVoltageOutput": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 6.0
+    },
+    "xevBatteryEnergyRemaining": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 31.9
+    },
+    "xevBatteryIoCurrent": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 0.080078125
+    },
+    "xevBatteryMaximumRange": {
+      "oemCorrelationId": "7480",
+      "updateTime": "2026-12-16T16:31:54Z",
+      "value": 350.1
+    },
+    "xevBatteryPerformanceStatus": {
+      "oemCorrelationId": "7481",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": "NORMAL"
+    },
+    "xevBatteryRange": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 239.1
+    },
+    "xevBatteryStateOfCharge": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 76.0
+    },
+    "xevBatteryTemperature": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 10.0
+    },
+    "xevBatteryTimeToFullCharge": {
+      "oemCorrelationId": "7481",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": 228.0
+    },
+    "xevBatteryVoltage": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 351.0
+    },
+    "xevChargeStationCommunicationStatus": {
+      "oemCorrelationId": "7481",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": "CHARGING_PAUSED"
+    },
+    "xevChargeStationPowerType": {
+      "oemCorrelationId": "7474",
+      "updateTime": "2026-12-16T16:31:20Z",
+      "value": "AC_BASIC"
+    },
+    "xevEvseBatteryDcCurrentOutput": {
+      "oemCorrelationId": "7466",
+      "updateTime": "2026-12-16T16:29:55Z",
+      "value": 888.25
+    },
+    "xevEvseBatteryDcVoltageOutput": {
+      "oemCorrelationId": "5580",
+      "updateTime": "2026-12-10T18:27:42Z",
+      "value": 332.0
+    },
+    "xevPlugChargerStatus": {
+      "oemCorrelationId": "7481",
+      "updateTime": "2026-12-16T16:32:19Z",
+      "value": "CONNECTED"
+    },
+    "xevTractionMotorCurrent": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 0.0
+    },
+    "xevTractionMotorVoltage": {
+      "oemCorrelationId": "7486",
+      "updateTime": "2026-12-16T16:56:49Z",
+      "value": 1.0
+    },
+    "yawRate": {
+      "oemCorrelationId": "7350",
+      "updateTime": "2026-12-15T12:42:21Z",
+      "value": -1.3370667
+    }
+  }
+}

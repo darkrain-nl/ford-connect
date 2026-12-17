@@ -1,0 +1,163 @@
+# Ford Connect
+
+Home Assistant integration for Ford vehicles over Ford's FordConnect Query
+API, built on [aiofordconnect](https://github.com/darkrain-nl/aiofordconnect).
+It reads the vehicle's telemetry from Ford's cloud; it cannot lock, start
+or otherwise control the vehicle.
+
+## Use cases
+
+- Charge to a target: follow the state of charge and the next departure
+  set in the FordPass app, and start or stop a home charger from an
+  automation.
+- Know whether the car is plugged in, locked and closed before you go to
+  bed.
+- See where the car is parked on a map.
+
+## Requirements
+
+- Home Assistant 2026.12 or newer.
+- A Ford vehicle with a connected modem, registered to your FordPass
+  account.
+- An application in the [Ford Developer Portal](https://developer.ford.com/apis/fordconnect-query)
+  with access to the FordConnect Query API, and with
+  `<your Home Assistant URL>/auth/ford_connect/callback` as a redirect
+  URL. The URL must be the one you open Home Assistant with in the browser
+  you sign in from.
+
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+Install Ford Connect from the Home Assistant Marketplace:
+
+1. [Open Ford Connect in your Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=darkrain-nl&repository=ford-connect&category=integration).
+   Ford Connect is not in the Marketplace catalog yet, so this adds it as
+   a custom repository, which needs GitHub connected to the Marketplace.
+2. Select **Install**.
+3. Set it up from the step the Marketplace offers, or add the
+   integration from **Settings > Devices & services**.
+
+An update takes effect after a restart; Home Assistant asks for one
+under **Settings > Repairs**.
+
+Manual install: copy `custom_components/ford_connect` into your
+configuration directory's `custom_components` folder and restart.
+<!-- ha-marketplace:exclude-end -->
+
+## Configuration
+
+Adding the integration asks for the client ID and client secret of your
+Ford application, then sends you to Ford to sign in and give consent for
+one vehicle. Each vehicle is identified by its VIN, so it can only be
+added once.
+
+Ford's consent lasts one year. Two weeks before it runs out, a repair
+under **Settings > Repairs** asks you to sign in again; the vehicle keeps
+updating until then. If Ford rejects the sign-in earlier, Home Assistant
+asks for it under **Settings > Devices & services**.
+
+## Entities
+
+The integration adds one device for the vehicle, named after it, with
+its VIN as serial number.
+
+### Sensors
+
+- **State of charge**: the high-voltage battery, in percent.
+- **Range**: the electric range the vehicle estimates.
+- **Charge status**: the charging state as the vehicle shows it.
+- **Charging power**: the charger's output, its voltage times its
+  current.
+- **Next departure**: the next enabled departure time from the FordPass
+  app, or unknown when departure times are off.
+- **Odometer**: never goes down. A reading of zero or lower than the
+  last one is ignored, as the API sometimes sends one.
+- **Outside temperature**.
+
+Diagnostic sensors:
+
+- **12 V battery**: the state of charge of the 12 V battery.
+- **Last update**: when Ford last received data from the vehicle.
+
+### Binary sensors
+
+- **Lock**: on when the vehicle is unlocked.
+- **Doors**: on when any door, including the tailgate, is open.
+- **Hood**: on when the hood is open.
+- **Windows**: on when any window is open.
+- **Plug**: on when a charging cable is connected.
+- **Tire pressure**: on when a tire pressure is low or the tire pressure
+  system reports a fault.
+
+### Device tracker
+
+The vehicle's last GPS position.
+
+In automations, use the state value of **Charge status** rather than the
+name shown in the UI:
+
+| Value | Shown as |
+| :--- | :--- |
+| `not_plugged_in` | Not plugged in |
+| `in_progress` | Charging |
+| `scheduled` | Scheduled |
+| `paused` | Paused |
+| `stopped` | Stopped |
+| `completed` | Completed |
+| `fault` | Fault |
+| `station_not_compatible` | Station not compatible |
+| `station_not_detected` | Station not detected |
+| `discharging` | Discharging |
+| `not_ready` | Not ready |
+
+## Data updates
+
+The integration polls Ford every 60 seconds. The vehicle itself reports
+about every 5 minutes while awake, every minute while DC fast charging,
+and stops about 30 minutes after it is switched off when it is not
+plugged in. Values then stay at the last report: check **Last update**
+to see how old they are.
+
+Ford limits how often its API may be called. When it refuses a poll, the
+integration tries again after 30 seconds and the entities are
+unavailable until a poll succeeds.
+
+## Known limitations
+
+- Doors and windows are reported together: the API does not tell the
+  doors on one side apart from those on the other.
+- Running this integration next to another one that uses the same Ford
+  application shares its rate limit, and polls may be refused.
+
+## Troubleshooting
+
+### Signing in ends on an error page from Ford
+
+Check that the redirect URL of your Ford application matches
+`<your Home Assistant URL>/auth/ford_connect/callback` exactly, with the
+URL you opened Home Assistant with.
+
+### Reporting an issue
+
+Download the diagnostics from the integration entry's menu and attach
+them to your issue. They hold the vehicle's identity and latest
+telemetry, with the VIN, tokens and location left out.
+
+## Removing the integration
+
+Remove it from **Settings > Devices & services** like any other
+integration. You can also remove the application credentials under
+**Settings > Devices & services > Application credentials**.
+
+## Development
+
+```shell
+uv sync
+uv run pytest
+uv run ruff check . && uv run ruff format --check . && uv run mypy
+```
+
+`aiofordconnect` is installed from `../aiofordconnect` until it is on
+PyPI.
+
+See [RELEASING.md](RELEASING.md) for how to publish a release.

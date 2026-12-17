@@ -1,0 +1,383 @@
+# serializer version: 1
+# name: test_diagnostics
+  dict({
+    'config_entry': dict({
+      'data': dict({
+        'auth_implementation': 'ford_connect',
+        'token': '**REDACTED**',
+      }),
+      'disabled_by': None,
+      'discovery_keys': dict({
+      }),
+      'domain': 'ford_connect',
+      'minor_version': 1,
+      'options': dict({
+      }),
+      'pref_disable_new_entities': False,
+      'pref_disable_polling': False,
+      'source': 'user',
+      'subentries': list([
+      ]),
+      'title': 'Ford Puma',
+      'unique_id': '**REDACTED**',
+      'version': 1,
+    }),
+    'consent_expires': '2027-11-17T08:00:00+00:00',
+    'telemetry': dict({
+      'metrics': dict({
+        'battery_state_of_charge': dict({
+          'update_time': '2026-12-15T12:55:06+00:00',
+          'value': 93.0,
+        }),
+        'battery_voltage': dict({
+          'update_time': '2026-12-16T16:32:19+00:00',
+          'value': 13.0,
+        }),
+        'configurations': dict({
+          'xev_departure_schedules_setting': dict({
+            'update_time': '2026-12-16T16:32:19+00:00',
+            'value': dict({
+              'departure_locations': list([
+                dict({
+                  'departure_schedules': list([
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'MONDAY',
+                          'time_of_day': '13:15:00',
+                        }),
+                      }),
+                      'schedule_id': '1',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'MONDAY',
+                          'time_of_day': '13:15:00',
+                        }),
+                      }),
+                      'schedule_id': '2',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'TUESDAY',
+                          'time_of_day': '13:00:00',
+                        }),
+                      }),
+                      'schedule_id': '3',
+                      'schedule_status': 'ON',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'TUESDAY',
+                          'time_of_day': '00:00:00',
+                        }),
+                      }),
+                      'schedule_id': '4',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'WEDNESDAY',
+                          'time_of_day': '17:45:00',
+                        }),
+                      }),
+                      'schedule_id': '5',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'WEDNESDAY',
+                          'time_of_day': '00:00:00',
+                        }),
+                      }),
+                      'schedule_id': '6',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'THURSDAY',
+                          'time_of_day': '18:50:00',
+                        }),
+                      }),
+                      'schedule_id': '7',
+                      'schedule_status': 'ON',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'THURSDAY',
+                          'time_of_day': '00:00:00',
+                        }),
+                      }),
+                      'schedule_id': '8',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'FRIDAY',
+                          'time_of_day': '11:00:00',
+                        }),
+                      }),
+                      'schedule_id': '9',
+                      'schedule_status': 'ON',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'FRIDAY',
+                          'time_of_day': '18:15:00',
+                        }),
+                      }),
+                      'schedule_id': '10',
+                      'schedule_status': 'ON',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'SATURDAY',
+                          'time_of_day': '17:45:00',
+                        }),
+                      }),
+                      'schedule_id': '11',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'SATURDAY',
+                          'time_of_day': '00:00:00',
+                        }),
+                      }),
+                      'schedule_id': '12',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'SUNDAY',
+                          'time_of_day': '11:00:00',
+                        }),
+                      }),
+                      'schedule_id': '13',
+                      'schedule_status': 'OFF',
+                    }),
+                    dict({
+                      'schedule': dict({
+                        'time_zone': 'LOCAL_TIME',
+                        'weekly_schedule': dict({
+                          'day_of_week': 'SUNDAY',
+                          'time_of_day': '00:00:00',
+                        }),
+                      }),
+                      'schedule_id': '14',
+                      'schedule_status': 'OFF',
+                    }),
+                  ]),
+                }),
+              ]),
+              'departure_schedules': list([
+              ]),
+              'feature_status': 'ON',
+            }),
+          }),
+        }),
+        'door_lock_status': list([
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'UNLOCKED',
+            'vehicle_door': 'ALL_DOORS',
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'UNLOCKED',
+            'vehicle_door': 'UNSPECIFIED_FRONT',
+          }),
+        ]),
+        'door_status': list([
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'CLOSED',
+            'vehicle_door': 'UNSPECIFIED_FRONT',
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'CLOSED',
+            'vehicle_door': 'REAR_LEFT',
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'CLOSED',
+            'vehicle_door': 'UNSPECIFIED_FRONT',
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'CLOSED',
+            'vehicle_door': 'REAR_RIGHT',
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'CLOSED',
+            'vehicle_door': 'TAILGATE',
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'CLOSED',
+            'vehicle_door': 'INNER_TAILGATE',
+          }),
+        ]),
+        'hood_status': dict({
+          'update_time': '2026-12-15T12:55:06+00:00',
+          'value': 'CLOSED',
+        }),
+        'odometer': dict({
+          'update_time': '2026-12-16T16:56:49+00:00',
+          'value': 779.0,
+        }),
+        'outside_temperature': dict({
+          'update_time': '2026-12-16T16:31:54+00:00',
+          'value': 9.0,
+        }),
+        'position': dict({
+          'update_time': '2026-12-16T16:31:54+00:00',
+          'value': dict({
+            'location': '**REDACTED**',
+          }),
+        }),
+        'tire_pressure': list([
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 264.0,
+            'vehicle_wheel': 'FRONT_LEFT',
+            'wheel_placard_front': 206.8428,
+            'wheel_placard_rear': None,
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 261.0,
+            'vehicle_wheel': 'FRONT_RIGHT',
+            'wheel_placard_front': 206.8428,
+            'wheel_placard_rear': None,
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 256.0,
+            'vehicle_wheel': 'REAR_LEFT',
+            'wheel_placard_front': None,
+            'wheel_placard_rear': 179.26376000000002,
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 252.0,
+            'vehicle_wheel': 'REAR_RIGHT',
+            'wheel_placard_front': None,
+            'wheel_placard_rear': 179.26376000000002,
+          }),
+        ]),
+        'tire_pressure_system_status': list([
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': 'NORMAL_OPERATION',
+          }),
+        ]),
+        'window_status': list([
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': dict({
+              'double_range': dict({
+                'lower_bound': 0.0,
+                'upper_bound': 0.0,
+              }),
+            }),
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': dict({
+              'double_range': dict({
+                'lower_bound': 0.0,
+                'upper_bound': 0.0,
+              }),
+            }),
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': dict({
+              'double_range': dict({
+                'lower_bound': 0.0,
+                'upper_bound': 0.0,
+              }),
+            }),
+          }),
+          dict({
+            'update_time': '2026-12-15T12:55:06+00:00',
+            'value': dict({
+              'double_range': dict({
+                'lower_bound': 0.0,
+                'upper_bound': 0.0,
+              }),
+            }),
+          }),
+        ]),
+        'xev_battery_charge_display_status': dict({
+          'update_time': '2026-12-16T16:32:19+00:00',
+          'value': 'PAUSED',
+        }),
+        'xev_battery_charger_current_output': dict({
+          'update_time': '2026-12-16T16:56:49+00:00',
+          'value': 0.0,
+        }),
+        'xev_battery_charger_voltage_output': dict({
+          'update_time': '2026-12-16T16:56:49+00:00',
+          'value': 6.0,
+        }),
+        'xev_battery_range': dict({
+          'update_time': '2026-12-16T16:56:49+00:00',
+          'value': 239.1,
+        }),
+        'xev_battery_state_of_charge': dict({
+          'update_time': '2026-12-16T16:56:49+00:00',
+          'value': 76.0,
+        }),
+        'xev_battery_time_to_full_charge': dict({
+          'update_time': '2026-12-16T16:32:19+00:00',
+          'value': 228.0,
+        }),
+        'xev_plug_charger_status': dict({
+          'update_time': '2026-12-16T16:32:19+00:00',
+          'value': 'CONNECTED',
+        }),
+      }),
+      'update_time': '2026-12-16T17:01:42.535000+00:00',
+    }),
+    'vehicle': dict({
+      'color': 'ELECTRIC YELLOW 3C',
+      'engine_type': 'BEV',
+      'make': 'Ford',
+      'model_name': 'Puma',
+      'model_year': '2027',
+      'nick_name': None,
+      'vin': '**REDACTED**',
+    }),
+  })
+# ---

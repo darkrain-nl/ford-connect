@@ -1,0 +1,13 @@
+{
+  "vin": "WF0FXXTESTVIN0001",
+  "vehicleType": "2027 Puma",
+  "color": "ELECTRIC YELLOW 3C",
+  "modelName": "Puma",
+  "modelCode": "VLF7",
+  "modelYear": "2027",
+  "tcuEnabled": 1,
+  "make": "Ford",
+  "ngSdnManaged": 1,
+  "vehicleAuthorizationIndicator": 1,
+  "engineType": "BEV"
+}
