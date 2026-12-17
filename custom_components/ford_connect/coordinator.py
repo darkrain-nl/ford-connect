@@ -14,8 +14,11 @@ from aiofordconnect import (
     FordConnectRateLimitError,
     Telemetry,
     Vehicle,
+    VehicleWheel,
+    consent_expires,
+    supported_features,
+    supported_wheels,
 )
-import jwt
 from propcache.api import cached_property
 
 from homeassistant.config_entries import ConfigEntry
@@ -53,7 +56,6 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
 
     config_entry: FordConnectConfigEntry
     vehicle: Vehicle
-    features: set[Feature]
 
     def __init__(
         self, hass: HomeAssistant, entry: FordConnectConfigEntry, client: FordConnect
@@ -67,8 +69,10 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
             update_interval=SCAN_INTERVAL,
         )
         self.client = client
+        self.features: set[Feature] = set()
+        self.wheels: set[VehicleWheel] = set()
         self._odometer: float | None = None
-        self.consent_expires = consent_expires(entry.data[CONF_TOKEN])
+        self.consent_expires = _consent_expires(entry.data[CONF_TOKEN])
         if TYPE_CHECKING:
             assert entry.unique_id is not None
         self.vin = entry.unique_id
@@ -102,6 +106,13 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
                 CONF_VEHICLE: self.vehicle.to_dict(),
             },
         )
+
+    @override
+    async def async_config_entry_first_refresh(self) -> None:
+        """Refresh once, then fix what the vehicle supports."""
+        await super().async_config_entry_first_refresh()
+        self.features = supported_features(self.vehicle, self.data.telemetry)
+        self.wheels = supported_wheels(self.data.telemetry)
 
     @override
     async def _async_update_data(self) -> FordConnectData:
@@ -159,17 +170,12 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         )
 
 
-def consent_expires(token: dict[str, Any]) -> datetime | None:
-    """Return when the consent in the token's id_token runs out."""
+def _consent_expires(token: dict[str, Any]) -> datetime | None:
+    """Return when the owner's consent runs out, None if unknown."""
     if (id_token := token.get("id_token")) is None:
         return None
     try:
-        auth_time = jwt.decode(id_token, options={"verify_signature": False}).get(
-            "auth_time"
-        )
-    except jwt.InvalidTokenError as err:
+        return consent_expires(id_token)
+    except FordConnectError as err:
         _LOGGER.warning("Cannot read the consent time from the id_token: %s", err)
         return None
-    if auth_time is None:
-        return None
-    return dt_util.utc_from_timestamp(auth_time) + CONSENT_LIFETIME

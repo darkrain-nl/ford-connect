@@ -36,7 +36,7 @@ async def test_charging(
     telemetry: dict[str, Any],
     init_integration: MockConfigEntry,
 ) -> None:
-    """Test the charging power is the charger's voltage times current."""
+    """Test the charging power and when charging ends."""
     metrics = telemetry["metrics"]
     metrics["xevBatteryChargeDisplayStatus"]["value"] = "IN_PROGRESS"
     metrics["xevBatteryChargerVoltageOutput"]["value"] = 230.0
@@ -46,6 +46,10 @@ async def test_charging(
 
     assert hass.states.get("sensor.ford_puma_charge_status").state == "in_progress"
     assert hass.states.get("sensor.ford_puma_charging_power").state == "3.68"
+    assert (
+        hass.states.get("sensor.ford_puma_time_to_full_charge").state
+        == "2026-12-16T20:20:19+00:00"
+    )
 
 
 async def test_unknown_charge_status(
