@@ -1,6 +1,6 @@
 """The Ford Connect integration."""
 
-from aiofordconnect import FordConnect, Powertrain, supported_features
+from aiofordconnect import FordConnect, Powertrain
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -40,9 +40,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: FordConnectConfigEntry) 
         ),
     )
     await coordinator.async_config_entry_first_refresh()
-    coordinator.features = supported_features(
-        coordinator.vehicle, coordinator.data.telemetry
-    )
     _async_check_powertrain(hass, entry, coordinator)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

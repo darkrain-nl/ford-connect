@@ -14,6 +14,7 @@ from aiofordconnect import (
     FordConnectRateLimitError,
     Telemetry,
     Vehicle,
+    supported_features,
 )
 import jwt
 from propcache.api import cached_property
@@ -53,7 +54,6 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
 
     config_entry: FordConnectConfigEntry
     vehicle: Vehicle
-    features: set[Feature]
 
     def __init__(
         self, hass: HomeAssistant, entry: FordConnectConfigEntry, client: FordConnect
@@ -67,6 +67,7 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
             update_interval=SCAN_INTERVAL,
         )
         self.client = client
+        self.features: set[Feature] = set()
         self._odometer: float | None = None
         self.consent_expires = consent_expires(entry.data[CONF_TOKEN])
         if TYPE_CHECKING:
@@ -102,6 +103,12 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
                 CONF_VEHICLE: self.vehicle.to_dict(),
             },
         )
+
+    @override
+    async def async_config_entry_first_refresh(self) -> None:
+        """Refresh once, then fix the features the vehicle supports."""
+        await super().async_config_entry_first_refresh()
+        self.features = supported_features(self.vehicle, self.data.telemetry)
 
     @override
     async def _async_update_data(self) -> FordConnectData:
