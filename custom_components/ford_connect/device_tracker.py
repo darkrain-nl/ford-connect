@@ -2,14 +2,14 @@
 
 from typing import override
 
-from aiofordconnect.models import Location
+from aiofordconnect import Location
 
 from homeassistant.components.device_tracker import TrackerEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import FordConnectConfigEntry, FordConnectDataUpdateCoordinator
-from .entity import FordConnectEntity
+from .entity import FordConnectEntity, value_of
 
 PARALLEL_UPDATES = 0
 
@@ -35,9 +35,11 @@ class FordConnectTracker(FordConnectEntity, TrackerEntity):
     @property
     def _location(self) -> Location | None:
         """Return the vehicle's last GPS fix."""
-        if (position := self.coordinator.data.metrics.position) is None:
+        if (
+            position := value_of(self.coordinator.data.telemetry.metrics.position)
+        ) is None:
             return None
-        return position.value.location
+        return position.location
 
     @property
     @override

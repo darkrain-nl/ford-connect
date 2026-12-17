@@ -1,6 +1,7 @@
 """Data update coordinator for Ford Connect vehicles."""
 
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any, override
@@ -10,7 +11,6 @@ from aiofordconnect import (
     FordConnectAuthenticationError,
     FordConnectError,
     FordConnectRateLimitError,
-    Metric,
     Telemetry,
     Vehicle,
 )
@@ -18,6 +18,7 @@ import jwt
 from propcache.api import cached_property
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_TOKEN
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
@@ -37,7 +38,15 @@ CONSENT_WARNING = timedelta(days=14)
 type FordConnectConfigEntry = ConfigEntry[FordConnectDataUpdateCoordinator]
 
 
-class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[Telemetry]):
+@dataclass(frozen=True)
+class FordConnectData:
+    """Class to hold the vehicle's telemetry and guarded odometer."""
+
+    telemetry: Telemetry
+    odometer: float | None
+
+
+class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
     """Class to manage fetching Ford Connect data."""
 
     config_entry: FordConnectConfigEntry
@@ -55,8 +64,8 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[Telemetry]):
             update_interval=SCAN_INTERVAL,
         )
         self.client = client
-        self._odometer: Metric[float] | None = None
-        self.consent_expires = consent_expires(entry.data["token"])
+        self._odometer: float | None = None
+        self.consent_expires = consent_expires(entry.data[CONF_TOKEN])
         if TYPE_CHECKING:
             assert entry.unique_id is not None
         self.vin = entry.unique_id
@@ -78,19 +87,15 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[Telemetry]):
         self.vehicle = await self._async_call(self.client.async_get_vehicle)
 
     @override
-    async def _async_update_data(self) -> Telemetry:
+    async def _async_update_data(self) -> FordConnectData:
+        """Fetch telemetry and keep the odometer from dropping."""
         telemetry = await self._async_call(self.client.async_get_telemetry)
-        odometer = telemetry.metrics.odometer
-        if (
-            odometer is None
-            or odometer.value <= 0
-            or (self._odometer is not None and odometer.value < self._odometer.value)
+        if (reading := telemetry.metrics.odometer) is not None and reading.value > (
+            self._odometer or 0
         ):
-            telemetry.metrics.odometer = self._odometer
-        else:
-            self._odometer = odometer
+            self._odometer = reading.value
         self._async_check_consent()
-        return telemetry
+        return FordConnectData(telemetry, self._odometer)
 
     async def _async_call[T](self, request: Callable[[], Awaitable[T]]) -> T:
         """Make a request, mapping library errors to coordinator ones."""

@@ -1,11 +1,12 @@
 """Support for Ford Connect binary sensors."""
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import override
 
 from aiofordconnect import (
     LockStatus,
+    Metric,
     Metrics,
     OpenStatus,
     PlugStatus,
@@ -21,23 +22,44 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import FordConnectConfigEntry, FordConnectDataUpdateCoordinator
-from .entity import FordConnectEntity
+from .coordinator import (
+    FordConnectConfigEntry,
+    FordConnectData,
+    FordConnectDataUpdateCoordinator,
+)
+from .entity import FordConnectEntity, value_of
 
 PARALLEL_UPDATES = 0
 
-UNLOCKED = {
-    LockStatus.UNLOCKED: True,
+UNLOCKED: dict[LockStatus, bool | None] = {
+    LockStatus.UNKNOWN: None,
     LockStatus.LOCKED: False,
+    LockStatus.UNLOCKED: True,
     LockStatus.DOUBLE_LOCKED: False,
+    LockStatus.NO_LOCKABLE_DEVICE: None,
+    LockStatus.UNRECOGNIZED: None,
 }
-OPEN = {OpenStatus.AJAR: True, OpenStatus.CLOSED: False}
-PLUGGED_IN = {PlugStatus.CONNECTED: True, PlugStatus.DISCONNECTED: False}
-TIRE_PRESSURE_PROBLEM = {
+OPEN: dict[OpenStatus, bool | None] = {
+    OpenStatus.UNKNOWN: None,
+    OpenStatus.CLOSED: False,
+    OpenStatus.AJAR: True,
+    OpenStatus.UNRECOGNIZED: None,
+}
+PLUGGED_IN: dict[PlugStatus, bool | None] = {
+    PlugStatus.UNKNOWN: None,
+    PlugStatus.DISCONNECTED: False,
+    PlugStatus.CONNECTED: True,
+    PlugStatus.UNRECOGNIZED: None,
+}
+TIRE_PRESSURE_PROBLEM: dict[TirePressureSystemStatus, bool | None] = {
+    TirePressureSystemStatus.UNKNOWN: None,
+    TirePressureSystemStatus.UNSUPPORTED: None,
     TirePressureSystemStatus.NORMAL_OPERATION: False,
-    TirePressureSystemStatus.LOW_TIRE_PRESSURE: True,
+    TirePressureSystemStatus.NOT_TRAINED: None,
     TirePressureSystemStatus.SYSTEM_FAULT: True,
     TirePressureSystemStatus.SENSOR_FAULT: True,
+    TirePressureSystemStatus.LOW_TIRE_PRESSURE: True,
+    TirePressureSystemStatus.UNRECOGNIZED: None,
 }
 
 
@@ -45,7 +67,7 @@ TIRE_PRESSURE_PROBLEM = {
 class FordConnectBinarySensorEntityDescription(BinarySensorEntityDescription):
     """Describe a Ford Connect binary sensor."""
 
-    value_fn: Callable[[Metrics], bool | None]
+    value_fn: Callable[[FordConnectData], bool | None]
 
 
 def _any(states: Iterable[bool | None]) -> bool | None:
@@ -55,12 +77,23 @@ def _any(states: Iterable[bool | None]) -> bool | None:
     return any(reported)
 
 
+def _state[T](table: Mapping[T, bool | None], metric: Metric[T] | None) -> bool | None:
+    """Return the table's state for a metric, None if it is unreported."""
+    return None if (value := value_of(metric)) is None else table[value]
+
+
 def _unlocked(metrics: Metrics) -> bool | None:
     """Return whether the vehicle is unlocked, from its all doors entry."""
-    return _any(
-        UNLOCKED.get(lock.value)
-        for lock in metrics.door_lock_status
-        if lock.vehicle_door is VehicleDoor.ALL_DOORS
+    return _state(
+        UNLOCKED,
+        next(
+            (
+                lock
+                for lock in metrics.door_lock_status
+                if lock.vehicle_door is VehicleDoor.ALL_DOORS
+            ),
+            None,
+        ),
     )
 
 
@@ -68,48 +101,44 @@ BINARY_SENSORS: tuple[FordConnectBinarySensorEntityDescription, ...] = (
     FordConnectBinarySensorEntityDescription(
         key="lock",
         device_class=BinarySensorDeviceClass.LOCK,
-        value_fn=_unlocked,
+        value_fn=lambda data: _unlocked(data.telemetry.metrics),
     ),
     FordConnectBinarySensorEntityDescription(
         key="doors",
         translation_key="doors",
         device_class=BinarySensorDeviceClass.DOOR,
-        value_fn=lambda metrics: _any(
-            OPEN.get(door.value) for door in metrics.door_status
+        value_fn=lambda data: _any(
+            OPEN[door.value] for door in data.telemetry.metrics.door_status
         ),
     ),
     FordConnectBinarySensorEntityDescription(
         key="hood",
         translation_key="hood",
         device_class=BinarySensorDeviceClass.OPENING,
-        value_fn=lambda metrics: (
-            None if metrics.hood_status is None else OPEN.get(metrics.hood_status.value)
-        ),
+        value_fn=lambda data: _state(OPEN, data.telemetry.metrics.hood_status),
     ),
     FordConnectBinarySensorEntityDescription(
         key="windows",
         translation_key="windows",
         device_class=BinarySensorDeviceClass.WINDOW,
-        value_fn=lambda metrics: _any(
-            window.is_open for window in metrics.window_status
+        value_fn=lambda data: _any(
+            window.is_open for window in data.telemetry.metrics.window_status
         ),
     ),
     FordConnectBinarySensorEntityDescription(
         key="plug",
         device_class=BinarySensorDeviceClass.PLUG,
-        value_fn=lambda metrics: (
-            None
-            if metrics.xev_plug_charger_status is None
-            else PLUGGED_IN.get(metrics.xev_plug_charger_status.value)
+        value_fn=lambda data: _state(
+            PLUGGED_IN, data.telemetry.metrics.xev_plug_charger_status
         ),
     ),
     FordConnectBinarySensorEntityDescription(
         key="tire_pressure",
         translation_key="tire_pressure",
         device_class=BinarySensorDeviceClass.PROBLEM,
-        value_fn=lambda metrics: _any(
-            TIRE_PRESSURE_PROBLEM.get(status.value)
-            for status in metrics.tire_pressure_system_status
+        value_fn=lambda data: _any(
+            TIRE_PRESSURE_PROBLEM[status.value]
+            for status in data.telemetry.metrics.tire_pressure_system_status
         ),
     ),
 )
@@ -145,4 +174,4 @@ class FordConnectBinarySensor(FordConnectEntity, BinarySensorEntity):
     @override
     def is_on(self) -> bool | None:
         """Return the state of the binary sensor."""
-        return self.entity_description.value_fn(self.coordinator.data.metrics)
+        return self.entity_description.value_fn(self.coordinator.data)

@@ -10,7 +10,7 @@ from homeassistant.components.application_credentials import (
     AuthorizationServer,
     ClientCredential,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import http, oauth2
 from homeassistant.helpers.config_entry_oauth2_flow import HEADER_FRONTEND_BASE
 from homeassistant.util.hass_dict import HassKey
@@ -42,6 +42,15 @@ async def async_get_description_placeholders(hass: HomeAssistant) -> dict[str, s
     }
 
 
+@callback
+def async_register_callback_view(hass: HomeAssistant) -> dict[str, dict[str, str]]:
+    """Register the callback view once; return the pending authorizations."""
+    if (pending := hass.data.get(PENDING_AUTHORIZATIONS)) is None:
+        hass.http.register_view(FordConnectCallbackView())
+        pending = hass.data[PENDING_AUTHORIZATIONS] = {}
+    return pending
+
+
 class FordConnectImplementation(AuthImplementation):
     """Ford OAuth2 implementation that fits Ford's 16 character state."""
 
@@ -60,10 +69,7 @@ class FordConnectImplementation(AuthImplementation):
         """Generate a url for the user to authorize."""
         redirect_uri = self.redirect_uri
         state = secrets.token_hex(8)
-        if (pending := self.hass.data.get(PENDING_AUTHORIZATIONS)) is None:
-            self.hass.http.register_view(FordConnectCallbackView())
-            pending = self.hass.data[PENDING_AUTHORIZATIONS] = {}
-        pending[state] = {
+        async_register_callback_view(self.hass)[state] = {
             "flow_id": flow_id,
             "redirect_uri": redirect_uri,
         }
@@ -86,7 +92,7 @@ class FordConnectCallbackView(http.HomeAssistantView):
         """Receive authorization code."""
         hass = request.app[http.KEY_HASS]
         if (
-            state := hass.data.get(PENDING_AUTHORIZATIONS, {}).pop(
+            state := hass.data[PENDING_AUTHORIZATIONS].pop(
                 request.query.get("state", ""), None
             )
         ) is None:
