@@ -157,7 +157,4 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 ```
 
-`aiofordconnect` is installed from `../aiofordconnect` until it is on
-PyPI.
-
 See [RELEASING.md](RELEASING.md) for how to publish a release.
