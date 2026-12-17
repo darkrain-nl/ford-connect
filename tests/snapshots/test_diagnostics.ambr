@@ -4,9 +4,16 @@
     'config_entry': dict({
       'data': dict({
         'auth_implementation': 'ford_connect',
-        'make': 'Ford',
-        'model': 'Puma',
         'token': '**REDACTED**',
+        'vehicle': dict({
+          'color': 'ELECTRIC YELLOW 3C',
+          'engine_type': 'BEV',
+          'make': 'Ford',
+          'model_name': 'Puma',
+          'model_year': '2027',
+          'nick_name': None,
+          'vin': '**REDACTED**',
+        }),
       }),
       'disabled_by': None,
       'discovery_keys': dict({
@@ -25,6 +32,20 @@
       'version': 1,
     }),
     'consent_expires': '2027-11-17T08:00:00+00:00',
+    'features': list([
+      'charging',
+      'departure_schedule',
+      'door_lock',
+      'doors',
+      'ev_battery',
+      'hood',
+      'low_voltage_battery',
+      'odometer',
+      'outside_temperature',
+      'position',
+      'tire_pressure',
+      'windows',
+    ]),
     'odometer': 779.0,
     'telemetry': dict({
       'metrics': dict({

@@ -11,12 +11,12 @@ from homeassistant.config_entries import (
     SOURCE_RECONFIGURE,
     ConfigFlowResult,
 )
-from homeassistant.const import CONF_ACCESS_TOKEN, CONF_MODEL, CONF_TOKEN
+from homeassistant.const import CONF_ACCESS_TOKEN, CONF_TOKEN
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.config_entry_oauth2_flow import AbstractOAuth2FlowHandler
 
 from .api import AsyncConfigFlowAuth
-from .const import CONF_MAKE, DOMAIN
+from .const import CONF_VEHICLE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,7 +45,7 @@ class OAuth2FlowHandler(AbstractOAuth2FlowHandler, domain=DOMAIN):
         except FordConnectError:
             _LOGGER.exception("Cannot read the vehicle from the garage")
             return self.async_abort(reason="cannot_connect")
-        entry_data = {**data, CONF_MAKE: vehicle.make, CONF_MODEL: vehicle.model_name}
+        entry_data = {**data, CONF_VEHICLE: vehicle.to_dict()}
         await self.async_set_unique_id(vehicle.vin)
         if self.source == SOURCE_REAUTH:
             self._abort_if_unique_id_mismatch(reason="wrong_vehicle")

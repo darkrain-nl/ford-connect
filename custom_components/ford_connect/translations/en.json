@@ -104,6 +104,10 @@
                 }
             },
             "title": "Ford consent for {name} runs out on {date}"
+        },
+        "unsupported_engine_type": {
+            "description": "{name} reports engine type `{engine_type}`, which Ford Connect does not know yet, so only the values every vehicle shares are added: no battery, charging or departure entities. Please [open an issue]({issues_url}) with this engine type and your diagnostics so it can be supported.",
+            "title": "Engine type of {name} is not supported yet"
         }
     }
 }

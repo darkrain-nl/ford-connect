@@ -2,7 +2,7 @@
 
 from typing import override
 
-from aiofordconnect import Location
+from aiofordconnect import Feature, Location
 
 from homeassistant.components.device_tracker import TrackerEntity
 from homeassistant.core import HomeAssistant
@@ -20,7 +20,8 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the Ford Connect device tracker based on a config entry."""
-    async_add_entities([FordConnectTracker(entry.runtime_data)])
+    if Feature.POSITION in entry.runtime_data.features:
+        async_add_entities([FordConnectTracker(entry.runtime_data)])
 
 
 class FordConnectTracker(FordConnectEntity, TrackerEntity):
