@@ -74,6 +74,7 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         self.features: set[Feature] = set()
         self.wheels: set[VehicleWheel] = set()
         self._odometer: float | None = None
+        self._rate_limited = False
         self.consent_expires = _consent_expires(entry.data[CONF_TOKEN])
         _LOGGER.debug("Consent expires %s", self.consent_expires)
         if TYPE_CHECKING:
@@ -131,8 +132,16 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         return await self._async_call(self._async_read_telemetry)
 
     async def _async_read_telemetry(self) -> FordConnectData:
-        """Read telemetry, keeping the raw response for diagnostics."""
-        raw_telemetry = await self.client.async_get_telemetry_json()
+        """Read telemetry, keeping the last data on one rate limit."""
+        try:
+            raw_telemetry = await self.client.async_get_telemetry_json()
+        except FordConnectRateLimitError:
+            if self.data is None or self._rate_limited:
+                raise
+            self._rate_limited = True
+            _LOGGER.debug("Rate limited, keeping the last data")
+            return self.data
+        self._rate_limited = False
         telemetry = parse_telemetry(raw_telemetry)
         if (reading := telemetry.metrics.odometer) is not None:
             self._odometer = self._highest_odometer(reading.value)

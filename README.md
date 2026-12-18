@@ -169,9 +169,10 @@ such as locking or switching off, so they can be hours older than
 **Last update**, for example while the vehicle charges. The debug log
 names the values that lag behind.
 
-Ford limits how often its API may be called. When it refuses a poll, the
-integration tries again after 30 seconds and the entities are
-unavailable until a poll succeeds.
+Ford limits how often its API may be called, and now and then refuses
+a poll. A single refusal keeps the last values. When Ford refuses two
+polls in a row, the entities become unavailable and the integration
+tries again after 30 seconds.
 
 ## Known limitations
 
