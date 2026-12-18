@@ -1,9 +1,8 @@
 """Diagnostics support for Ford Connect."""
 
-from collections.abc import Awaitable, Callable
 from typing import Any
 
-from aiofordconnect import FordConnectError
+from aiofordconnect import FordConnect, FordConnectError
 
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_TOKEN
@@ -42,19 +41,15 @@ async def async_get_config_entry_diagnostics(
         "wheels": sorted(coordinator.wheels),
         "odometer": coordinator.data.odometer,
         "api": {
-            "garage": await _async_fetch(coordinator.client.async_get_garage_json),
-            "telemetry": await _async_fetch(
-                coordinator.client.async_get_telemetry_json
-            ),
+            "garage": await _async_get_garage(coordinator.client),
+            "telemetry": async_redact_data(coordinator.data.raw_telemetry, TO_REDACT),
         },
     }
 
 
-async def _async_fetch(
-    request: Callable[[], Awaitable[dict[str, Any]]],
-) -> dict[str, Any]:
-    """Return a redacted raw response, or why Ford refused it."""
+async def _async_get_garage(client: FordConnect) -> dict[str, Any]:
+    """Return the redacted garage response, or why Ford refused it."""
     try:
-        return async_redact_data(await request(), TO_REDACT)
+        return async_redact_data(await client.async_get_garage_json(), TO_REDACT)
     except FordConnectError as err:
         return {"error": repr(err)}

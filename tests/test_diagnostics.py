@@ -74,3 +74,17 @@ async def test_diagnostics_api_error(
     assert (
         await get_diagnostics_for_config_entry(hass, hass_client, init_integration)
     )["api"]["garage"] == {"error": "FordConnectRateLimitError('slow down')"}
+
+
+async def test_diagnostics_reuse_polled_telemetry(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    mock_ford_connect: MagicMock,
+    init_integration: MockConfigEntry,
+) -> None:
+    """Test diagnostics show the last poll instead of asking Ford again."""
+    mock_ford_connect.async_get_telemetry_json.reset_mock()
+
+    await get_diagnostics_for_config_entry(hass, hass_client, init_integration)
+
+    mock_ford_connect.async_get_telemetry_json.assert_not_called()

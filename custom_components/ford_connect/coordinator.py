@@ -16,6 +16,7 @@ from aiofordconnect import (
     Vehicle,
     VehicleWheel,
     consent_expires,
+    parse_telemetry,
     supported_features,
     supported_wheels,
 )
@@ -49,6 +50,7 @@ class FordConnectData:
 
     telemetry: Telemetry
     odometer: float | None
+    raw_telemetry: dict[str, Any]
 
 
 class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
@@ -124,12 +126,17 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
 
     @override
     async def _async_update_data(self) -> FordConnectData:
-        """Fetch telemetry and keep the odometer from dropping."""
-        telemetry = await self._async_call(self.client.async_get_telemetry)
+        """Fetch telemetry, raising a repair if consent runs out soon."""
+        self._async_check_consent()
+        return await self._async_call(self._async_read_telemetry)
+
+    async def _async_read_telemetry(self) -> FordConnectData:
+        """Read telemetry, keeping the raw response for diagnostics."""
+        raw_telemetry = await self.client.async_get_telemetry_json()
+        telemetry = parse_telemetry(raw_telemetry)
         if (reading := telemetry.metrics.odometer) is not None:
             self._odometer = self._highest_odometer(reading.value)
-        self._async_check_consent()
-        return FordConnectData(telemetry, self._odometer)
+        return FordConnectData(telemetry, self._odometer, raw_telemetry)
 
     def _highest_odometer(self, value: float) -> float | None:
         """Return the highest reading, as Ford sometimes reports less."""
