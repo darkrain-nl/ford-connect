@@ -1,7 +1,9 @@
 """Test the Ford Connect diagnostics."""
 
 import json
+from unittest.mock import MagicMock
 
+from aiofordconnect import FordConnectRateLimitError
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
 from pytest_homeassistant.typing import ClientSessionGenerator
@@ -43,5 +45,22 @@ async def test_diagnostics_leak_nothing(
         MOCK_VIN,
         "52.3731",
         "4.8922",
+        "00000000-0000-4000-8000-000000000001",
     ):
         assert secret not in diagnostics
+
+
+async def test_diagnostics_api_error(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    mock_ford_connect: MagicMock,
+    init_integration: MockConfigEntry,
+) -> None:
+    """Test a refused raw request shows its error instead of failing."""
+    mock_ford_connect.async_get_garage_json.side_effect = FordConnectRateLimitError(
+        "slow down"
+    )
+
+    assert (
+        await get_diagnostics_for_config_entry(hass, hass_client, init_integration)
+    )["api"]["garage"] == {"error": "FordConnectRateLimitError('slow down')"}

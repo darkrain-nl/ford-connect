@@ -1,6 +1,873 @@
 # serializer version: 1
 # name: test_diagnostics
   dict({
+    'api': dict({
+      'garage': dict({
+        'color': 'ELECTRIC YELLOW 3C',
+        'engineType': 'BEV',
+        'make': 'Ford',
+        'modelCode': 'VLF7',
+        'modelName': 'Puma',
+        'modelYear': '2027',
+        'ngSdnManaged': 1,
+        'tcuEnabled': 1,
+        'vehicleAuthorizationIndicator': 1,
+        'vehicleType': '2027 Puma',
+        'vin': '**REDACTED**',
+      }),
+      'telemetry': dict({
+        'metrics': dict({
+          'acceleration': dict({
+            'oemCorrelationId': '7350',
+            'updateTime': '2026-12-15T12:42:21Z',
+            'value': dict({
+              'sensorType': 'ACCELEROMETER_DATA',
+              'x': -0.36499977,
+              'y': 0.2650013,
+              'z': 0.0,
+            }),
+          }),
+          'acceleratorPedalPosition': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 0.0,
+          }),
+          'alarmStatus': dict({
+            'oemCorrelationId': '7380',
+            'tags': dict({
+              'ALARM_SOURCE': 'UNKNOWN',
+            }),
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 'DISARMED',
+          }),
+          'ambientTemp': dict({
+            'oemCorrelationId': '7480',
+            'updateTime': '2026-12-16T16:31:54Z',
+            'value': 0.0,
+          }),
+          'batteryLoadStatus': dict({
+            'oemCorrelationId': '7382',
+            'updateTime': '2026-12-15T12:55:09Z',
+            'value': 'NORMAL_OPERATION',
+            'vehicleBattery': 'PRIMARY_BATTERY',
+          }),
+          'batteryStateOfCharge': dict({
+            'oemCorrelationId': '7380',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 93.0,
+            'vehicleBattery': 'PRIMARY_BATTERY',
+          }),
+          'batteryVoltage': dict({
+            'oemCorrelationId': '7481',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 13.0,
+            'vehicleBattery': 'PRIMARY_BATTERY',
+          }),
+          'brakePedalStatus': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 'OFF',
+          }),
+          'brakeTorque': dict({
+            'oemCorrelationId': '7380',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 6108.0,
+          }),
+          'compassDirection': dict({
+            'gpsModuleTimestamp': '2026-12-16T16:31:54Z',
+            'oemCorrelationId': '7480',
+            'updateTime': '2026-12-16T16:31:54Z',
+            'value': 'NORTH',
+          }),
+          'configurations': dict({
+            'automaticSoftwareUpdateOptInSetting': dict({
+              'updateTime': '2026-12-01T05:45:30.157238Z',
+              'value': 'ON',
+            }),
+            'automaticSoftwareUpdateScheduleSetting': dict({
+              'updateTime': '2026-12-01T05:45:30.157238Z',
+              'value': dict({
+                'scheduleExecutor': 'CLOUD',
+                'scheduleType': 'NONE',
+              }),
+            }),
+            'remoteStartRunDurationSetting': dict({
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 0.0,
+            }),
+            'xevDepartureSchedulesSetting': dict({
+              'oemCorrelationId': '7481',
+              'updateTime': '2026-12-16T16:32:19Z',
+              'value': dict({
+                'departureLocations': list([
+                  dict({
+                    'departureSchedules': list([
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'MONDAY',
+                            'timeOfDay': '13:15',
+                          }),
+                        }),
+                        'scheduleId': '1',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'MONDAY',
+                            'timeOfDay': '13:15',
+                          }),
+                        }),
+                        'scheduleId': '2',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'TUESDAY',
+                            'timeOfDay': '13:00',
+                          }),
+                        }),
+                        'scheduleId': '3',
+                        'scheduleStatus': 'ON',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Off',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'TUESDAY',
+                            'timeOfDay': '00:00',
+                          }),
+                        }),
+                        'scheduleId': '4',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'WEDNESDAY',
+                            'timeOfDay': '17:45',
+                          }),
+                        }),
+                        'scheduleId': '5',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Off',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'WEDNESDAY',
+                            'timeOfDay': '00:00',
+                          }),
+                        }),
+                        'scheduleId': '6',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'THURSDAY',
+                            'timeOfDay': '18:50',
+                          }),
+                        }),
+                        'scheduleId': '7',
+                        'scheduleStatus': 'ON',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Off',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'THURSDAY',
+                            'timeOfDay': '00:00',
+                          }),
+                        }),
+                        'scheduleId': '8',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'FRIDAY',
+                            'timeOfDay': '11:00',
+                          }),
+                        }),
+                        'scheduleId': '9',
+                        'scheduleStatus': 'ON',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'FRIDAY',
+                            'timeOfDay': '18:15',
+                          }),
+                        }),
+                        'scheduleId': '10',
+                        'scheduleStatus': 'ON',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'SATURDAY',
+                            'timeOfDay': '17:45',
+                          }),
+                        }),
+                        'scheduleId': '11',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Off',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'SATURDAY',
+                            'timeOfDay': '00:00',
+                          }),
+                        }),
+                        'scheduleId': '12',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Medium',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'SUNDAY',
+                            'timeOfDay': '11:00',
+                          }),
+                        }),
+                        'scheduleId': '13',
+                        'scheduleStatus': 'OFF',
+                      }),
+                      dict({
+                        'desiredCabinTemperatureSetting': dict({
+                          'measuredTemperature': 0.0,
+                          'relativeTemperature': 0.0,
+                        }),
+                        'oemData': dict({
+                          'chrg_go_t_prcond_d_stat': dict({
+                            'stringValue': 'Off',
+                          }),
+                        }),
+                        'schedule': dict({
+                          'scheduleExecutor': 'DEVICE',
+                          'scheduleType': 'RECURRING',
+                          'timeZone': 'LOCAL_TIME',
+                          'weeklySchedule': dict({
+                            'dayOfWeek': 'SUNDAY',
+                            'timeOfDay': '00:00',
+                          }),
+                        }),
+                        'scheduleId': '14',
+                        'scheduleStatus': 'OFF',
+                      }),
+                    ]),
+                    'locationId': '0',
+                  }),
+                ]),
+                'departureScheduleFeatureStatus': 'ON',
+              }),
+            }),
+          }),
+          'displaySystemOfMeasure': dict({
+            'oemCorrelationId': '7380',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 'METRIC',
+          }),
+          'doorLockStatus': list([
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'UNLOCKED',
+              'vehicleDoor': 'ALL_DOORS',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'UNLOCKED',
+              'vehicleDoor': 'UNSPECIFIED_FRONT',
+              'vehicleOccupantRole': 'DRIVER',
+              'vehicleSide': 'DRIVER',
+            }),
+          ]),
+          'doorPresenceStatus': list([
+            dict({
+              'oemCorrelationId': '6851',
+              'updateTime': '2026-12-12T19:53:25Z',
+              'value': 'UNKNOWN',
+              'vehicleDoor': 'UNSPECIFIED_FRONT',
+              'vehicleOccupantRole': 'DRIVER',
+              'vehicleSide': 'DRIVER',
+            }),
+          ]),
+          'doorStatus': list([
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'CLOSED',
+              'vehicleDoor': 'UNSPECIFIED_FRONT',
+              'vehicleOccupantRole': 'DRIVER',
+              'vehicleSide': 'DRIVER',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'CLOSED',
+              'vehicleDoor': 'REAR_LEFT',
+              'vehicleOccupantRole': 'PASSENGER',
+              'vehicleSide': 'UNKNOWN',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'CLOSED',
+              'vehicleDoor': 'UNSPECIFIED_FRONT',
+              'vehicleOccupantRole': 'PASSENGER',
+              'vehicleSide': 'PASSENGER',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'CLOSED',
+              'vehicleDoor': 'REAR_RIGHT',
+              'vehicleOccupantRole': 'PASSENGER',
+              'vehicleSide': 'UNKNOWN',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'CLOSED',
+              'vehicleDoor': 'TAILGATE',
+              'vehicleOccupantRole': 'PASSENGER',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'CLOSED',
+              'vehicleDoor': 'INNER_TAILGATE',
+              'vehicleOccupantRole': 'PASSENGER',
+            }),
+          ]),
+          'engineSpeed': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 0,
+          }),
+          'fuelRange': dict({
+            'oemCorrelationId': '7481',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 0.0,
+          }),
+          'gearLeverPosition': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 'PARK',
+          }),
+          'heading': dict({
+            'gpsModuleTimestamp': '2026-12-16T16:31:54Z',
+            'oemCorrelationId': '7480',
+            'updateTime': '2026-12-16T16:31:54Z',
+            'value': dict({
+              'detectionType': 'HEADING_RAW_GNSS',
+              'heading': 351.80002,
+              'uncertainty': 0.0,
+            }),
+          }),
+          'hoodStatus': dict({
+            'oemCorrelationId': '7380',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 'CLOSED',
+          }),
+          'hybridVehicleModeStatus': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 'AUTO_CHARGE_DEPLETE',
+          }),
+          'ignitionStatus': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 'OFF',
+          }),
+          'odometer': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 779.0,
+          }),
+          'outsideTemperature': dict({
+            'oemCorrelationId': '7480',
+            'updateTime': '2026-12-16T16:31:54Z',
+            'value': 9.0,
+          }),
+          'panicAlarmStatus': dict({
+            'oemCorrelationId': '7380',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 'UNDEFINED',
+          }),
+          'parkingBrakeStatus': dict({
+            'oemCorrelationId': '7380',
+            'parkingBrakeType': 'MECHANICAL',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 'OFF',
+          }),
+          'position': dict({
+            'gpsModuleTimestamp': '2026-12-16T16:31:54Z',
+            'oemCorrelationId': '7480',
+            'updateTime': '2026-12-16T16:31:54Z',
+            'value': dict({
+              'gdop': 0.0,
+              'gpsCoordinateMethod': 'ACTUAL',
+              'gpsDimension': 'DIM_3D',
+              'hdop': 0,
+              'location': '**REDACTED**',
+              'pdop': 0,
+              'vdop': 0,
+            }),
+          }),
+          'remoteStartCountdownTimer': dict({
+            'oemCorrelationId': '7380',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 0.0,
+          }),
+          'seatBeltStatus': list([
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'UNBUCKLED',
+              'vehicleOccupantRole': 'PASSENGER',
+            }),
+          ]),
+          'speed': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 0.0,
+          }),
+          'tirePressure': list([
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 264.0,
+              'vehicleWheel': 'FRONT_LEFT',
+              'wheelPlacardFront': 206.8428,
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 261.0,
+              'vehicleWheel': 'FRONT_RIGHT',
+              'wheelPlacardFront': 206.8428,
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 256.0,
+              'vehicleWheel': 'REAR_LEFT',
+              'wheelPlacardRear': 179.26376000000002,
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 252.0,
+              'vehicleWheel': 'REAR_RIGHT',
+              'wheelPlacardRear': 179.26376000000002,
+            }),
+          ]),
+          'tirePressureStatus': list([
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'NORMAL',
+              'vehicleWheel': 'FRONT_LEFT',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'NORMAL',
+              'vehicleWheel': 'FRONT_RIGHT',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'NORMAL',
+              'vehicleWheel': 'REAR_LEFT',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'NORMAL',
+              'vehicleWheel': 'REAR_RIGHT',
+            }),
+          ]),
+          'tirePressureSystemStatus': list([
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': 'NORMAL_OPERATION',
+            }),
+          ]),
+          'torqueAtTransmission': dict({
+            'oemCorrelationId': '7380',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 0.0,
+          }),
+          'tripFuelEconomy': dict({
+            'oemCorrelationId': '7481',
+            'tripProgress': 'TRIP_IN_PROGRESS',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 0.0,
+          }),
+          'tripXevBatteryChargeRegenerated': dict({
+            'oemCorrelationId': '7481',
+            'tripProgress': 'TRIP_IN_PROGRESS',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 0.0,
+          }),
+          'tripXevBatteryDistanceAccumulated': dict({
+            'oemCorrelationId': '7481',
+            'tripProgress': 'TRIP_IN_PROGRESS',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 0.0,
+          }),
+          'tripXevBatteryRangeRegenerated': dict({
+            'oemCorrelationId': '7481',
+            'tripProgress': 'TRIP_IN_PROGRESS',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 0.0,
+          }),
+          'vehicleLifeCycleMode': dict({
+            'oemCorrelationId': '7380',
+            'updateTime': '2026-12-15T12:55:06Z',
+            'value': 'NORMAL',
+          }),
+          'wheelTorqueStatus': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 'OFF',
+          }),
+          'windowStatus': list([
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': dict({
+                'doubleRange': dict({
+                  'lowerBound': 0.0,
+                  'upperBound': 0.0,
+                }),
+              }),
+              'vehicleOccupantRole': 'PASSENGER',
+              'vehicleSide': 'PASSENGER',
+              'vehicleWindow': 'UNSPECIFIED_FRONT',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': dict({
+                'doubleRange': dict({
+                  'lowerBound': 0.0,
+                  'upperBound': 0.0,
+                }),
+              }),
+              'vehicleOccupantRole': 'PASSENGER',
+              'vehicleSide': 'DRIVER',
+              'vehicleWindow': 'UNSPECIFIED_REAR',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': dict({
+                'doubleRange': dict({
+                  'lowerBound': 0.0,
+                  'upperBound': 0.0,
+                }),
+              }),
+              'vehicleOccupantRole': 'PASSENGER',
+              'vehicleSide': 'PASSENGER',
+              'vehicleWindow': 'UNSPECIFIED_REAR',
+            }),
+            dict({
+              'oemCorrelationId': '7380',
+              'updateTime': '2026-12-15T12:55:06Z',
+              'value': dict({
+                'doubleRange': dict({
+                  'lowerBound': 0.0,
+                  'upperBound': 0.0,
+                }),
+              }),
+              'vehicleOccupantRole': 'DRIVER',
+              'vehicleSide': 'DRIVER',
+              'vehicleWindow': 'UNSPECIFIED_FRONT',
+            }),
+          ]),
+          'xevBatteryActualStateOfCharge': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 68.299995,
+          }),
+          'xevBatteryCapacity': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 50.15,
+          }),
+          'xevBatteryChargeDisplayStatus': dict({
+            'oemCorrelationId': '7481',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 'PAUSED',
+            'xevChargeStatusOrigin': 'STATION',
+          }),
+          'xevBatteryChargerCurrentOutput': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 0.0,
+          }),
+          'xevBatteryChargerEnergyOutput': dict({
+            'oemCorrelationId': '7473',
+            'updateTime': '2026-12-16T16:30:19Z',
+            'value': 0.009604222297668457,
+          }),
+          'xevBatteryChargerVoltageOutput': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 6.0,
+          }),
+          'xevBatteryEnergyRemaining': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 31.9,
+          }),
+          'xevBatteryIoCurrent': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 0.080078125,
+          }),
+          'xevBatteryMaximumRange': dict({
+            'oemCorrelationId': '7480',
+            'updateTime': '2026-12-16T16:31:54Z',
+            'value': 350.1,
+          }),
+          'xevBatteryPerformanceStatus': dict({
+            'oemCorrelationId': '7481',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 'NORMAL',
+          }),
+          'xevBatteryRange': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 239.1,
+          }),
+          'xevBatteryStateOfCharge': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 76.0,
+          }),
+          'xevBatteryTemperature': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 10.0,
+          }),
+          'xevBatteryTimeToFullCharge': dict({
+            'oemCorrelationId': '7481',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 228.0,
+          }),
+          'xevBatteryVoltage': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 351.0,
+          }),
+          'xevChargeStationCommunicationStatus': dict({
+            'oemCorrelationId': '7481',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 'CHARGING_PAUSED',
+          }),
+          'xevChargeStationPowerType': dict({
+            'oemCorrelationId': '7474',
+            'updateTime': '2026-12-16T16:31:20Z',
+            'value': 'AC_BASIC',
+          }),
+          'xevEvseBatteryDcCurrentOutput': dict({
+            'oemCorrelationId': '7466',
+            'updateTime': '2026-12-16T16:29:55Z',
+            'value': 888.25,
+          }),
+          'xevEvseBatteryDcVoltageOutput': dict({
+            'oemCorrelationId': '5580',
+            'updateTime': '2026-12-10T18:27:42Z',
+            'value': 332.0,
+          }),
+          'xevPlugChargerStatus': dict({
+            'oemCorrelationId': '7481',
+            'updateTime': '2026-12-16T16:32:19Z',
+            'value': 'CONNECTED',
+          }),
+          'xevTractionMotorCurrent': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 0.0,
+          }),
+          'xevTractionMotorVoltage': dict({
+            'oemCorrelationId': '7486',
+            'updateTime': '2026-12-16T16:56:49Z',
+            'value': 1.0,
+          }),
+          'yawRate': dict({
+            'oemCorrelationId': '7350',
+            'updateTime': '2026-12-15T12:42:21Z',
+            'value': -1.3370667,
+          }),
+        }),
+        'updateTime': '2026-12-16T17:01:42.535Z',
+        'vehicleId': '**REDACTED**',
+        'vin': '**REDACTED**',
+      }),
+    }),
     'config_entry': dict({
       'data': dict({
         'auth_implementation': 'ford_connect',
