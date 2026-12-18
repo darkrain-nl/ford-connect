@@ -9,7 +9,6 @@ from aiofordconnect import (
     FordConnectConnectionError,
     FordConnectError,
     FordConnectRateLimitError,
-    Telemetry,
 )
 from freezegun.api import FrozenDateTimeFactory
 import pytest
@@ -79,7 +78,7 @@ async def test_setup_fails(
     state: ConfigEntryState,
 ) -> None:
     """Test telemetry failing at setup retries, or starts reauth."""
-    mock_ford_connect.async_get_telemetry.side_effect = error
+    mock_ford_connect.async_get_telemetry_json.side_effect = error
     mock_config_entry.add_to_hass(hass)
 
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -95,8 +94,8 @@ async def test_auth_failure_starts_reauth(
     init_integration: MockConfigEntry,
 ) -> None:
     """Test Ford rejecting the token while polling starts reauth."""
-    mock_ford_connect.async_get_telemetry.side_effect = FordConnectAuthenticationError(
-        "401"
+    mock_ford_connect.async_get_telemetry_json.side_effect = (
+        FordConnectAuthenticationError("401")
     )
 
     await async_poll(hass, freezer)
@@ -115,7 +114,7 @@ async def test_update_failure_and_recovery(
     init_integration: MockConfigEntry,
 ) -> None:
     """Test a failed poll makes entities unavailable until the next one."""
-    mock_ford_connect.async_get_telemetry.side_effect = FordConnectConnectionError(
+    mock_ford_connect.async_get_telemetry_json.side_effect = FordConnectConnectionError(
         "down"
     )
 
@@ -123,9 +122,7 @@ async def test_update_failure_and_recovery(
 
     assert hass.states.get(ODOMETER).state == STATE_UNAVAILABLE
 
-    mock_ford_connect.async_get_telemetry.side_effect = lambda: Telemetry.from_dict(
-        telemetry
-    )
+    mock_ford_connect.async_get_telemetry_json.side_effect = None
     await async_poll(hass, freezer)
 
     assert hass.states.get(ODOMETER).state == "779.0"
@@ -138,17 +135,17 @@ async def test_rate_limit_retries_sooner(
     init_integration: MockConfigEntry,
 ) -> None:
     """Test a rate limited poll is retried after Ford's wait time."""
-    mock_ford_connect.async_get_telemetry.side_effect = FordConnectRateLimitError(
+    mock_ford_connect.async_get_telemetry_json.side_effect = FordConnectRateLimitError(
         "Please wait 30 seconds"
     )
     await async_poll(hass, freezer)
-    calls = mock_ford_connect.async_get_telemetry.call_count
+    calls = mock_ford_connect.async_get_telemetry_json.call_count
 
     freezer.tick(timedelta(seconds=RATE_LIMIT_RETRY_AFTER))
     async_fire_time_changed(hass)
     await hass.async_block_till_done(wait_background_tasks=True)
 
-    assert mock_ford_connect.async_get_telemetry.call_count == calls + 1
+    assert mock_ford_connect.async_get_telemetry_json.call_count == calls + 1
 
 
 @pytest.mark.parametrize(
@@ -381,3 +378,19 @@ async def test_vehicle_read_rate_limited(
 
     assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY
     assert "vehicle" not in mock_config_entry.data
+
+
+async def test_unreadable_telemetry(
+    hass: HomeAssistant,
+    telemetry: dict[str, Any],
+    mock_config_entry: MockConfigEntry,
+    mock_ford_connect: MagicMock,
+) -> None:
+    """Test telemetry the library cannot read retries setup."""
+    del telemetry["updateTime"]
+    mock_config_entry.add_to_hass(hass)
+
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert mock_config_entry.state is ConfigEntryState.SETUP_RETRY

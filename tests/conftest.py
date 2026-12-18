@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from aiofordconnect import Telemetry, Vehicle
+from aiofordconnect import Vehicle
 from freezegun.api import FrozenDateTimeFactory
 import jwt
 import pytest
@@ -92,7 +92,6 @@ def mock_ford_connect(telemetry: dict[str, Any]) -> Generator[MagicMock]:
         client.async_get_vehicle.return_value = Vehicle.from_dict(
             load_json_object_fixture("garage.json", DOMAIN)
         )
-        client.async_get_telemetry.side_effect = lambda: Telemetry.from_dict(telemetry)
         client.async_get_garage_json.return_value = load_json_object_fixture(
             "garage.json", DOMAIN
         )
