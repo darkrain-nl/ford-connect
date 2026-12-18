@@ -1,6 +1,7 @@
 """Test the Ford Connect integration setup."""
 
 from datetime import timedelta
+import logging
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -152,21 +153,32 @@ async def test_rate_limit_retries_sooner(
 
 
 @pytest.mark.parametrize(
-    ("odometer", "state"),
+    ("odometer", "state", "logged"),
     [
-        ({"updateTime": "2026-12-17T08:00:00Z", "value": 0.0}, "779.0"),
-        ({"updateTime": "2026-12-17T08:00:00Z", "value": 700.0}, "779.0"),
-        (None, "779.0"),
-        ({"updateTime": "2026-12-17T08:00:00Z", "value": 801.0}, "801.0"),
+        (
+            {"updateTime": "2026-12-17T08:00:00Z", "value": 0.0},
+            "779.0",
+            "Ignoring odometer reading 0.0, keeping 779.0",
+        ),
+        (
+            {"updateTime": "2026-12-17T08:00:00Z", "value": 700.0},
+            "779.0",
+            "Ignoring odometer reading 700.0, keeping 779.0",
+        ),
+        (None, "779.0", None),
+        ({"updateTime": "2026-12-17T08:00:00Z", "value": 779.0}, "779.0", None),
+        ({"updateTime": "2026-12-17T08:00:00Z", "value": 801.0}, "801.0", None),
     ],
 )
 async def test_odometer_never_drops(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
     telemetry: dict[str, Any],
     init_integration: MockConfigEntry,
     odometer: dict[str, Any] | None,
     state: str,
+    logged: str | None,
 ) -> None:
     """Test a zero, a dip or a missing odometer keeps the highest reading."""
     if odometer is None:
@@ -177,6 +189,11 @@ async def test_odometer_never_drops(
     await async_poll(hass, freezer)
 
     assert hass.states.get(ODOMETER).state == state
+    assert [
+        record.getMessage()
+        for record in caplog.records
+        if record.getMessage().startswith("Ignoring odometer")
+    ] == ([logged] if logged else [])
 
 
 async def test_odometer_zero_at_setup(
@@ -193,6 +210,29 @@ async def test_odometer_zero_at_setup(
     await hass.async_block_till_done()
 
     assert hass.states.get(ODOMETER).state == "unknown"
+
+
+async def test_setup_logs_decisions(
+    hass: HomeAssistant,
+    caplog: pytest.LogCaptureFixture,
+    mock_config_entry: MockConfigEntry,
+    mock_ford_connect: MagicMock,
+) -> None:
+    """Test setup logs the consent expiry and what the vehicle supports."""
+    mock_config_entry.add_to_hass(hass)
+
+    with caplog.at_level(logging.DEBUG, "custom_components.ford_connect"):
+        await hass.config_entries.async_setup(mock_config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert "Consent expires 2027-11-17 08:00:00+00:00" in caplog.text
+    assert (
+        "Powertrain electric, features charging, departure_schedule, door_lock, doors, "
+        "ev_battery, hood, low_voltage_battery, odometer, outside_temperature, "
+        "position, tire_pressure, windows, wheels FRONT_LEFT, FRONT_RIGHT, "
+        "REAR_LEFT, REAR_RIGHT"
+    ) in caplog.text
+    assert "Reading the vehicle from the garage" not in caplog.text
 
 
 SHARED_ENTITIES = [
@@ -290,6 +330,7 @@ async def test_unreported_metrics(
 
 async def test_vehicle_read_once_for_older_entry(
     hass: HomeAssistant,
+    caplog: pytest.LogCaptureFixture,
     mock_ford_connect: MagicMock,
     mock_config_entry: MockConfigEntry,
     vehicle: dict[str, Any],
@@ -316,6 +357,7 @@ async def test_vehicle_read_once_for_older_entry(
     assert mock_config_entry.data["vehicle"] == vehicle
     assert "make" not in mock_config_entry.data
     assert "model" not in mock_config_entry.data
+    assert caplog.text.count("Reading the vehicle from the garage") == 1
 
 
 async def test_vehicle_read_rate_limited(

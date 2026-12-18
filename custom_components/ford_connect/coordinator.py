@@ -73,6 +73,7 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         self.wheels: set[VehicleWheel] = set()
         self._odometer: float | None = None
         self.consent_expires = _consent_expires(entry.data[CONF_TOKEN])
+        _LOGGER.debug("Consent expires %s", self.consent_expires)
         if TYPE_CHECKING:
             assert entry.unique_id is not None
         self.vin = entry.unique_id
@@ -94,6 +95,7 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         if CONF_VEHICLE in self.config_entry.data:
             self.vehicle = Vehicle(**self.config_entry.data[CONF_VEHICLE])
             return
+        _LOGGER.debug("Reading the vehicle from the garage for an older entry")
         self.vehicle = await self._async_call(self.client.async_get_vehicle)
         self.hass.config_entries.async_update_entry(
             self.config_entry,
@@ -113,17 +115,31 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         await super().async_config_entry_first_refresh()
         self.features = supported_features(self.vehicle, self.data.telemetry)
         self.wheels = supported_wheels(self.data.telemetry)
+        _LOGGER.debug(
+            "Powertrain %s, features %s, wheels %s",
+            self.vehicle.powertrain,
+            ", ".join(sorted(self.features)),
+            ", ".join(sorted(self.wheels)),
+        )
 
     @override
     async def _async_update_data(self) -> FordConnectData:
         """Fetch telemetry and keep the odometer from dropping."""
         telemetry = await self._async_call(self.client.async_get_telemetry)
-        if (reading := telemetry.metrics.odometer) is not None and reading.value > (
-            self._odometer or 0
-        ):
-            self._odometer = reading.value
+        if (reading := telemetry.metrics.odometer) is not None:
+            self._odometer = self._highest_odometer(reading.value)
         self._async_check_consent()
         return FordConnectData(telemetry, self._odometer)
+
+    def _highest_odometer(self, value: float) -> float | None:
+        """Return the highest reading, as Ford sometimes reports less."""
+        if value > (self._odometer or 0):
+            return value
+        if value != self._odometer:
+            _LOGGER.debug(
+                "Ignoring odometer reading %s, keeping %s", value, self._odometer
+            )
+        return self._odometer
 
     async def _async_call[T](self, request: Callable[[], Awaitable[T]]) -> T:
         """Make a request, mapping library errors to coordinator ones."""

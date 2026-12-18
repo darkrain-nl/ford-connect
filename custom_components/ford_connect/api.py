@@ -1,5 +1,6 @@
 """API for Ford Connect bound to Home Assistant OAuth."""
 
+import logging
 from typing import cast, override
 
 from aiofordconnect import AbstractAuth
@@ -7,6 +8,8 @@ from aiohttp import ClientSession
 
 from homeassistant.const import CONF_ACCESS_TOKEN
 from homeassistant.helpers.config_entry_oauth2_flow import OAuth2Session
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class AsyncConfigEntryAuth(AbstractAuth):
@@ -20,6 +23,8 @@ class AsyncConfigEntryAuth(AbstractAuth):
     @override
     async def async_get_access_token(self) -> str:
         """Return a valid access token."""
+        if not self._oauth_session.valid_token:
+            _LOGGER.debug("Refreshing the access token")
         await self._oauth_session.async_ensure_token_valid()
         return cast(str, self._oauth_session.token[CONF_ACCESS_TOKEN])
 

@@ -21,18 +21,20 @@ from . import NOW
 
 
 @pytest.mark.parametrize(
-    ("expires_at", "access_token"),
+    ("expires_at", "access_token", "refreshed"),
     [
-        (NOW.timestamp() + 3600, "mock-access-token"),
-        (NOW.timestamp() - 60, "refreshed-access-token"),
+        (NOW.timestamp() + 3600, "mock-access-token", False),
+        (NOW.timestamp() - 60, "refreshed-access-token", True),
     ],
 )
 async def test_config_entry_auth(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
     mock_config_entry: MockConfigEntry,
     expires_at: float,
     access_token: str,
+    refreshed: bool,
 ) -> None:
     """Test the entry's token is refreshed before it is handed out."""
     mock_config_entry.add_to_hass(hass)
@@ -57,6 +59,7 @@ async def test_config_entry_auth(
     )
 
     assert await auth.async_get_access_token() == access_token
+    assert ("Refreshing the access token" in caplog.text) is refreshed
 
 
 async def test_config_flow_auth() -> None:
