@@ -128,17 +128,45 @@ async def test_update_failure_and_recovery(
     assert hass.states.get(ODOMETER).state == "779.0"
 
 
-async def test_rate_limit_retries_sooner(
+async def test_single_rate_limit_keeps_data(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+    mock_ford_connect: MagicMock,
+    telemetry: dict[str, Any],
+    init_integration: MockConfigEntry,
+) -> None:
+    """Test one refused poll keeps the last data without an error."""
+    mock_ford_connect.async_get_telemetry_json.side_effect = FordConnectRateLimitError(
+        "Please wait 30 seconds"
+    )
+    await async_poll(hass, freezer)
+
+    assert hass.states.get(ODOMETER).state == "779.0"
+    assert "Rate limited, keeping the last data" in caplog.text
+    assert not [record for record in caplog.records if record.levelname == "ERROR"]
+
+    mock_ford_connect.async_get_telemetry_json.side_effect = None
+    telemetry["metrics"]["odometer"]["value"] = 801.0
+    await async_poll(hass, freezer)
+
+    assert hass.states.get(ODOMETER).state == "801.0"
+
+
+async def test_repeated_rate_limit_retries_sooner(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
     mock_ford_connect: MagicMock,
     init_integration: MockConfigEntry,
 ) -> None:
-    """Test a rate limited poll is retried after Ford's wait time."""
+    """Test a second refused poll in a row fails and retries sooner."""
     mock_ford_connect.async_get_telemetry_json.side_effect = FordConnectRateLimitError(
         "Please wait 30 seconds"
     )
     await async_poll(hass, freezer)
+    await async_poll(hass, freezer)
+
+    assert hass.states.get(ODOMETER).state == STATE_UNAVAILABLE
     calls = mock_ford_connect.async_get_telemetry_json.call_count
 
     freezer.tick(timedelta(seconds=RATE_LIMIT_RETRY_AFTER))
