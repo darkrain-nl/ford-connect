@@ -6,6 +6,9 @@
       }
     },
     "sensor": {
+      "actual_state_of_charge": {
+        "default": "mdi:battery-high"
+      },
       "battery_12v": {
         "default": "mdi:car-battery"
       }

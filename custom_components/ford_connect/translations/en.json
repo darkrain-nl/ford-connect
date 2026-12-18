@@ -45,11 +45,42 @@
             }
         },
         "sensor": {
+            "actual_state_of_charge": {
+                "name": "Actual state of charge"
+            },
             "battery_12v": {
                 "name": "12 V battery"
             },
             "battery_12v_voltage": {
                 "name": "12 V battery voltage"
+            },
+            "battery_power": {
+                "name": "Battery power"
+            },
+            "battery_temperature": {
+                "name": "Battery temperature"
+            },
+            "charge_station_communication": {
+                "name": "Charge station communication",
+                "state": {
+                    "charging": "Charging",
+                    "charging_paused": "Charging paused",
+                    "digital_communication_ended": "Communication ended",
+                    "digital_communication_established": "Communication established",
+                    "fault": "Fault",
+                    "not_compatible": "Not compatible",
+                    "not_detected": "Not detected",
+                    "station_ready": "Station ready"
+                }
+            },
+            "charge_station_power_type": {
+                "name": "Charge station power type",
+                "state": {
+                    "ac_basic": "AC basic",
+                    "ac_smart": "AC smart",
+                    "dc_fast": "DC fast",
+                    "wireless": "Wireless"
+                }
             },
             "charge_status": {
                 "name": "Charge status",
@@ -70,8 +101,60 @@
             "charging_power": {
                 "name": "Charging power"
             },
+            "gear_lever": {
+                "name": "Gear lever",
+                "state": {
+                    "drive": "Drive",
+                    "gear_1": "Gear 1",
+                    "gear_10": "Gear 10",
+                    "gear_11": "Gear 11",
+                    "gear_12": "Gear 12",
+                    "gear_13": "Gear 13",
+                    "gear_14": "Gear 14",
+                    "gear_15": "Gear 15",
+                    "gear_16": "Gear 16",
+                    "gear_17": "Gear 17",
+                    "gear_18": "Gear 18",
+                    "gear_19": "Gear 19",
+                    "gear_2": "Gear 2",
+                    "gear_20": "Gear 20",
+                    "gear_21": "Gear 21",
+                    "gear_22": "Gear 22",
+                    "gear_23": "Gear 23",
+                    "gear_24": "Gear 24",
+                    "gear_3": "Gear 3",
+                    "gear_4": "Gear 4",
+                    "gear_5": "Gear 5",
+                    "gear_6": "Gear 6",
+                    "gear_7": "Gear 7",
+                    "gear_8": "Gear 8",
+                    "gear_9": "Gear 9",
+                    "low": "Low",
+                    "neutral": "Neutral",
+                    "not_gear_1": "Not gear 1",
+                    "not_gear_2": "Not gear 2",
+                    "not_gear_3": "Not gear 3",
+                    "not_gear_4": "Not gear 4",
+                    "not_gear_5": "Not gear 5",
+                    "not_gear_6": "Not gear 6",
+                    "park": "Park",
+                    "reverse": "Reverse",
+                    "sport": "Sport"
+                }
+            },
+            "ignition": {
+                "name": "Ignition",
+                "state": {
+                    "accessory": "Accessory",
+                    "off": "Off",
+                    "on": "On"
+                }
+            },
             "last_update": {
                 "name": "Last update"
+            },
+            "maximum_range": {
+                "name": "Maximum range"
             },
             "next_departure": {
                 "name": "Next departure"
@@ -102,6 +185,12 @@
             },
             "tire_pressure_rear_right": {
                 "name": "Tire pressure rear right"
+            },
+            "trip_distance": {
+                "name": "Trip distance"
+            },
+            "trip_range_regenerated": {
+                "name": "Trip range regenerated"
             }
         }
     },

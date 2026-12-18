@@ -41,11 +41,14 @@ async def test_charging(
     metrics["xevBatteryChargeDisplayStatus"]["value"] = "IN_PROGRESS"
     metrics["xevBatteryChargerVoltageOutput"]["value"] = 230.0
     metrics["xevBatteryChargerCurrentOutput"]["value"] = 16.0
+    metrics["xevBatteryVoltage"]["value"] = 350.0
+    metrics["xevBatteryIoCurrent"]["value"] = -10.0
 
     await async_poll(hass, freezer)
 
     assert hass.states.get("sensor.ford_puma_charge_status").state == "in_progress"
     assert hass.states.get("sensor.ford_puma_charging_power").state == "3.68"
+    assert hass.states.get("sensor.ford_puma_battery_power").state == "3.5"
     assert (
         hass.states.get("sensor.ford_puma_time_to_full_charge").state
         == "2026-12-16T20:20:19+00:00"

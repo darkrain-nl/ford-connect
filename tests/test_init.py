@@ -250,10 +250,13 @@ async def test_setup_logs_decisions(
 
     assert "Consent expires 2027-11-17 08:00:00+00:00" in caplog.text
     assert (
-        "Powertrain electric, features charging, departure_schedule, door_lock, doors, "
-        "ev_battery, hood, low_voltage_battery, odometer, outside_temperature, "
-        "position, tire_pressure, windows, wheels FRONT_LEFT, FRONT_RIGHT, "
-        "REAR_LEFT, REAR_RIGHT"
+        "Powertrain electric, features charge_station_communication, "
+        "charge_station_power_type, charging, departure_schedule, door_lock, doors, "
+        "ev_battery, ev_battery_actual_state_of_charge, ev_battery_maximum_range, "
+        "ev_battery_power, ev_battery_temperature, gear_lever, hood, ignition, "
+        "low_voltage_battery, odometer, outside_temperature, position, "
+        "tire_pressure, trip_distance, trip_range_regenerated, windows, "
+        "wheels FRONT_LEFT, FRONT_RIGHT, REAR_LEFT, REAR_RIGHT"
     ) in caplog.text
     assert "Reading the vehicle from the garage" not in caplog.text
 
@@ -267,6 +270,8 @@ SHARED_ENTITIES = [
     "device_tracker.ford_puma",
     "sensor.ford_puma_12_v_battery",
     "sensor.ford_puma_12_v_battery_voltage",
+    "sensor.ford_puma_gear_lever",
+    "sensor.ford_puma_ignition",
     "sensor.ford_puma_last_update",
     "sensor.ford_puma_odometer",
     "sensor.ford_puma_outside_temperature",
@@ -294,7 +299,7 @@ async def test_supported_entities(
     init_integration: MockConfigEntry,
 ) -> None:
     """Test an electric vehicle gets every entity and no repair issue."""
-    assert len(_entity_ids(entity_registry, init_integration)) == 23
+    assert len(_entity_ids(entity_registry, init_integration)) == 33
     assert not issue_registry.issues
 
 
@@ -334,6 +339,7 @@ async def test_unreported_metrics(
 ) -> None:
     """Test metrics missing at setup leave their entities out."""
     del telemetry["metrics"]["hoodStatus"]
+    del telemetry["metrics"]["ignitionStatus"]
     del telemetry["metrics"]["odometer"]
     del telemetry["metrics"]["position"]
     del telemetry["metrics"]["tirePressure"][3]
@@ -343,8 +349,9 @@ async def test_unreported_metrics(
     await hass.async_block_till_done()
 
     entity_ids = _entity_ids(entity_registry, mock_config_entry)
-    assert len(entity_ids) == 19
+    assert len(entity_ids) == 28
     assert "binary_sensor.ford_puma_hood" not in entity_ids
+    assert "sensor.ford_puma_ignition" not in entity_ids
     assert ODOMETER not in entity_ids
     assert "device_tracker.ford_puma" not in entity_ids
     assert "sensor.ford_puma_tire_pressure_rear_left" in entity_ids
