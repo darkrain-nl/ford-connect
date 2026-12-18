@@ -8,6 +8,7 @@ from aiohttp import ClientSession
 
 from homeassistant.const import CONF_ACCESS_TOKEN
 from homeassistant.helpers.config_entry_oauth2_flow import OAuth2Session
+from homeassistant.util import dt as dt_util
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -23,9 +24,13 @@ class AsyncConfigEntryAuth(AbstractAuth):
     @override
     async def async_get_access_token(self) -> str:
         """Return a valid access token."""
-        if not self._oauth_session.valid_token:
-            _LOGGER.debug("Refreshing the access token")
+        expires_at = self._oauth_session.token["expires_at"]
         await self._oauth_session.async_ensure_token_valid()
+        if self._oauth_session.token["expires_at"] != expires_at:
+            _LOGGER.debug(
+                "Refreshed the access token, valid until %s",
+                dt_util.utc_from_timestamp(self._oauth_session.token["expires_at"]),
+            )
         return cast(str, self._oauth_session.token[CONF_ACCESS_TOKEN])
 
 

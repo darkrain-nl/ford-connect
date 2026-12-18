@@ -59,7 +59,10 @@ async def test_config_entry_auth(
     )
 
     assert await auth.async_get_access_token() == access_token
-    assert ("Refreshing the access token" in caplog.text) is refreshed
+    assert (
+        "Refreshed the access token, valid until 2026-12-17 09:00:00+00:00"
+        in caplog.text
+    ) is refreshed
 
 
 async def test_config_flow_auth() -> None:

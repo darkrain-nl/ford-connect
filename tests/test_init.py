@@ -1,7 +1,6 @@
 """Test the Ford Connect integration setup."""
 
 from datetime import timedelta
-import logging
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -158,16 +157,16 @@ async def test_rate_limit_retries_sooner(
         (
             {"updateTime": "2026-12-17T08:00:00Z", "value": 0.0},
             "779.0",
-            "Ignoring odometer reading 0.0, keeping 779.0",
+            ["Ignoring odometer reading 0.0, keeping 779.0"],
         ),
         (
             {"updateTime": "2026-12-17T08:00:00Z", "value": 700.0},
             "779.0",
-            "Ignoring odometer reading 700.0, keeping 779.0",
+            ["Ignoring odometer reading 700.0, keeping 779.0"],
         ),
-        (None, "779.0", None),
-        ({"updateTime": "2026-12-17T08:00:00Z", "value": 779.0}, "779.0", None),
-        ({"updateTime": "2026-12-17T08:00:00Z", "value": 801.0}, "801.0", None),
+        (None, "779.0", []),
+        ({"updateTime": "2026-12-17T08:00:00Z", "value": 779.0}, "779.0", []),
+        ({"updateTime": "2026-12-17T08:00:00Z", "value": 801.0}, "801.0", []),
     ],
 )
 async def test_odometer_never_drops(
@@ -178,7 +177,7 @@ async def test_odometer_never_drops(
     init_integration: MockConfigEntry,
     odometer: dict[str, Any] | None,
     state: str,
-    logged: str | None,
+    logged: list[str],
 ) -> None:
     """Test a zero, a dip or a missing odometer keeps the highest reading."""
     if odometer is None:
@@ -193,7 +192,7 @@ async def test_odometer_never_drops(
         record.getMessage()
         for record in caplog.records
         if record.getMessage().startswith("Ignoring odometer")
-    ] == ([logged] if logged else [])
+    ] == logged
 
 
 async def test_odometer_zero_at_setup(
@@ -221,9 +220,8 @@ async def test_setup_logs_decisions(
     """Test setup logs the consent expiry and what the vehicle supports."""
     mock_config_entry.add_to_hass(hass)
 
-    with caplog.at_level(logging.DEBUG, "custom_components.ford_connect"):
-        await hass.config_entries.async_setup(mock_config_entry.entry_id)
-        await hass.async_block_till_done()
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
 
     assert "Consent expires 2027-11-17 08:00:00+00:00" in caplog.text
     assert (

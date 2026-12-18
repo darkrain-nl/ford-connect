@@ -27,18 +27,19 @@ async def async_get_config_entry_diagnostics(
             "token_type": token.get("token_type"),
             "scope": token.get("scope"),
             "expires_at": dt_util.utc_from_timestamp(token["expires_at"]),
-            "refresh_token": "refresh_token" in token,
-            "id_token": "id_token" in token,
+            "has_refresh_token": "refresh_token" in token,
+            "has_id_token": "id_token" in token,
         },
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
-            "last_exception": repr(coordinator.last_exception),
+            "last_exception": (
+                repr(coordinator.last_exception) if coordinator.last_exception else None
+            ),
         },
         "consent_expires": coordinator.consent_expires,
         "powertrain": coordinator.vehicle.powertrain,
         "features": sorted(coordinator.features),
         "wheels": sorted(coordinator.wheels),
-        "telemetry": async_redact_data(coordinator.data.telemetry.to_dict(), TO_REDACT),
         "odometer": coordinator.data.odometer,
         "api": {
             "garage": await _async_fetch(coordinator.client.async_get_garage_json),
