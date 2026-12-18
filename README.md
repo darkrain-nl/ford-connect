@@ -89,7 +89,7 @@ integration checks which values the vehicle reports. A value the
 vehicle stops reporting later leaves its entity without a state; one it
 starts reporting appears after a reload.
 
-Battery, charging and departure entities need a known engine type,
+Battery, charging, departure and trip entities need a known engine type,
 currently only battery electric (`BEV`). For any other engine type the
 integration adds only the values every vehicle shares and shows a
 repair under **Settings > Repairs** naming the engine type. Please
@@ -100,6 +100,12 @@ it and your diagnostics so it can be supported.
 
 - **State of charge**: the high-voltage battery, in percent.
 - **Range**: the electric range the vehicle estimates.
+- **Maximum range**: the range the vehicle estimates for a full battery.
+- **Battery temperature**: the high-voltage battery's temperature.
+- **Battery power**: the power going into the high-voltage battery,
+  positive while charging and negative while it supplies the car. Next
+  to **Charging power** it shows what the car uses itself, such as
+  battery heating.
 - **Charge status**: the charging state as the vehicle shows it.
 - **Charging power**: the charger's output, its voltage times its
   current.
@@ -110,8 +116,21 @@ it and your diagnostics so it can be supported.
 - **Odometer**: never goes down. A reading of zero or lower than the
   last one is ignored, as the API sometimes sends one.
 - **Outside temperature**.
+- **Ignition**: `off`, `accessory` or `on`.
+- **Gear lever**: such as `park`, `reverse`, `neutral` or `drive`.
+- **Trip distance**: the distance of the current or last trip.
+- **Trip range regenerated**: the range won back by regenerative
+  braking on the current or last trip.
 
 Diagnostic sensors:
+
+- **Actual state of charge**: the battery's real state of charge, next
+  to the displayed one in **State of charge**.
+- **Charge station power type**: `ac_basic`, `ac_smart`, `dc_fast` or
+  `wireless`.
+- **Charge station communication**: the link between the car and the
+  charge station, such as `station_ready`, `charging` or
+  `charging_paused`.
 
 - **12 V battery**: the state of charge of the 12 V battery.
 - **12 V battery voltage**.

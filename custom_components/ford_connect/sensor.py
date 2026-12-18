@@ -5,7 +5,18 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import override
 
-from aiofordconnect import ChargeDisplayStatus, Feature, Metrics, VehicleWheel
+from aiofordconnect import (
+    ChargeDisplayStatus,
+    ChargeStationCommunicationStatus,
+    ChargeStationPowerType,
+    Feature,
+    FordEnum,
+    GearLeverPosition,
+    IgnitionStatus,
+    Metric,
+    Metrics,
+    VehicleWheel,
+)
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -36,10 +47,7 @@ from .entity import FordConnectEntity, value_of
 
 PARALLEL_UPDATES = 0
 
-UNREPORTED_CHARGE_STATUSES = {
-    ChargeDisplayStatus.UNKNOWN,
-    ChargeDisplayStatus.UNRECOGNIZED,
-}
+UNREPORTED_OPTIONS = {"UNKNOWN", "UNRECOGNIZED"}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -50,13 +58,16 @@ class FordConnectSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[FordConnectData], StateType | datetime]
 
 
-def _charge_status(metrics: Metrics) -> str | None:
-    """Return the charge status as an enum option."""
-    if (
-        status := value_of(metrics.xev_battery_charge_display_status)
-    ) is None or status in UNREPORTED_CHARGE_STATUSES:
+def _option[E: FordEnum](metric: Metric[E] | None) -> str | None:
+    """Return an enum metric as an option, None if Ford does not know it."""
+    if (value := value_of(metric)) is None or value in UNREPORTED_OPTIONS:
         return None
-    return status.lower()
+    return value.lower()
+
+
+def _options(enum: type[FordEnum]) -> list[str]:
+    """Return the options of an enum sensor."""
+    return [value.lower() for value in enum if value not in UNREPORTED_OPTIONS]
 
 
 def _tire_pressure(
@@ -96,16 +107,57 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         value_fn=lambda data: value_of(data.telemetry.metrics.xev_battery_range),
     ),
     FordConnectSensorEntityDescription(
+        key="actual_state_of_charge",
+        feature=Feature.EV_BATTERY_ACTUAL_STATE_OF_CHARGE,
+        translation_key="actual_state_of_charge",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: value_of(
+            data.telemetry.metrics.xev_battery_actual_state_of_charge
+        ),
+    ),
+    FordConnectSensorEntityDescription(
+        key="maximum_range",
+        feature=Feature.EV_BATTERY_MAXIMUM_RANGE,
+        translation_key="maximum_range",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.KILOMETERS,
+        suggested_display_precision=0,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: value_of(
+            data.telemetry.metrics.xev_battery_maximum_range
+        ),
+    ),
+    FordConnectSensorEntityDescription(
+        key="battery_temperature",
+        feature=Feature.EV_BATTERY_TEMPERATURE,
+        translation_key="battery_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: value_of(data.telemetry.metrics.xev_battery_temperature),
+    ),
+    FordConnectSensorEntityDescription(
+        key="battery_power",
+        feature=Feature.EV_BATTERY_POWER,
+        translation_key="battery_power",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        suggested_unit_of_measurement=UnitOfPower.KILO_WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.telemetry.metrics.battery_power,
+    ),
+    FordConnectSensorEntityDescription(
         key="charge_status",
         feature=Feature.CHARGING,
         translation_key="charge_status",
         device_class=SensorDeviceClass.ENUM,
-        options=[
-            status.lower()
-            for status in ChargeDisplayStatus
-            if status not in UNREPORTED_CHARGE_STATUSES
-        ],
-        value_fn=lambda data: _charge_status(data.telemetry.metrics),
+        options=_options(ChargeDisplayStatus),
+        value_fn=lambda data: _option(
+            data.telemetry.metrics.xev_battery_charge_display_status
+        ),
     ),
     FordConnectSensorEntityDescription(
         key="charging_power",
@@ -123,6 +175,28 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         translation_key="time_to_full_charge",
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda data: data.telemetry.metrics.charge_end_time,
+    ),
+    FordConnectSensorEntityDescription(
+        key="charge_station_power_type",
+        feature=Feature.CHARGE_STATION_POWER_TYPE,
+        translation_key="charge_station_power_type",
+        device_class=SensorDeviceClass.ENUM,
+        options=_options(ChargeStationPowerType),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: _option(
+            data.telemetry.metrics.xev_charge_station_power_type
+        ),
+    ),
+    FordConnectSensorEntityDescription(
+        key="charge_station_communication",
+        feature=Feature.CHARGE_STATION_COMMUNICATION,
+        translation_key="charge_station_communication",
+        device_class=SensorDeviceClass.ENUM,
+        options=_options(ChargeStationCommunicationStatus),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: _option(
+            data.telemetry.metrics.xev_charge_station_communication_status
+        ),
     ),
     FordConnectSensorEntityDescription(
         key="next_departure",
@@ -169,6 +243,46 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: value_of(data.telemetry.metrics.outside_temperature),
+    ),
+    FordConnectSensorEntityDescription(
+        key="ignition",
+        feature=Feature.IGNITION,
+        translation_key="ignition",
+        device_class=SensorDeviceClass.ENUM,
+        options=_options(IgnitionStatus),
+        value_fn=lambda data: _option(data.telemetry.metrics.ignition_status),
+    ),
+    FordConnectSensorEntityDescription(
+        key="gear_lever",
+        feature=Feature.GEAR_LEVER,
+        translation_key="gear_lever",
+        device_class=SensorDeviceClass.ENUM,
+        options=_options(GearLeverPosition),
+        value_fn=lambda data: _option(data.telemetry.metrics.gear_lever_position),
+    ),
+    FordConnectSensorEntityDescription(
+        key="trip_distance",
+        feature=Feature.TRIP_DISTANCE,
+        translation_key="trip_distance",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.KILOMETERS,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda data: value_of(
+            data.telemetry.metrics.trip_xev_battery_distance_accumulated
+        ),
+    ),
+    FordConnectSensorEntityDescription(
+        key="trip_range_regenerated",
+        feature=Feature.TRIP_RANGE_REGENERATED,
+        translation_key="trip_range_regenerated",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.KILOMETERS,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda data: value_of(
+            data.telemetry.metrics.trip_xev_battery_range_regenerated
+        ),
     ),
     FordConnectSensorEntityDescription(
         key="last_update",
