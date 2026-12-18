@@ -32,6 +32,10 @@
       'version': 1,
     }),
     'consent_expires': '2027-11-17T08:00:00+00:00',
+    'coordinator': dict({
+      'last_exception': 'None',
+      'last_update_success': True,
+    }),
     'features': list([
       'charging',
       'departure_schedule',
@@ -47,6 +51,7 @@
       'windows',
     ]),
     'odometer': 779.0,
+    'powertrain': 'electric',
     'telemetry': dict({
       'metrics': dict({
         'battery_state_of_charge': dict({
@@ -378,5 +383,18 @@
       }),
       'update_time': '2026-12-16T17:01:42.535000+00:00',
     }),
+    'token': dict({
+      'expires_at': '2026-12-17T09:00:00+00:00',
+      'id_token': True,
+      'refresh_token': True,
+      'scope': None,
+      'token_type': None,
+    }),
+    'wheels': list([
+      'FRONT_LEFT',
+      'FRONT_RIGHT',
+      'REAR_LEFT',
+      'REAR_RIGHT',
+    ]),
   })
 # ---
