@@ -31,8 +31,8 @@ or otherwise control the vehicle.
 Install Ford Connect from the Home Assistant Marketplace:
 
 1. [Open Ford Connect in your Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=darkrain-nl&repository=ford-connect&category=integration).
-   Ford Connect is not in the Marketplace catalog yet, so this adds it as
-   a custom repository, which needs GitHub connected to the Marketplace.
+   Ford Connect is not in the Marketplace catalog, so this adds it as a
+   custom repository, which needs GitHub connected to the Marketplace.
 2. Select **Install**.
 3. Set it up from the step the Marketplace offers, or add the
    integration from **Settings > Devices & services**.
@@ -77,7 +77,7 @@ goes in as a second set of credentials:
 
 The entry, its entities and their history stay. The vehicle must be the
 same one; signing in for another vehicle aborts. Reconfigure also reads
-the vehicle's make and model again.
+the vehicle's details again, such as make, model and engine type.
 
 ## Entities
 
@@ -119,6 +119,23 @@ Diagnostic sensors:
   per wheel the vehicle reports.
 - **Last update**: when Ford last received data from the vehicle.
 
+In automations, use the state value of **Charge status** rather than the
+name shown in the UI:
+
+| Value | Shown as |
+| :--- | :--- |
+| `not_plugged_in` | Not plugged in |
+| `in_progress` | Charging |
+| `scheduled` | Scheduled |
+| `paused` | Paused |
+| `stopped` | Stopped |
+| `completed` | Completed |
+| `fault` | Fault |
+| `station_not_compatible` | Station not compatible |
+| `station_not_detected` | Station not detected |
+| `discharging` | Discharging |
+| `not_ready` | Not ready |
+
 ### Binary sensors
 
 - **Lock**: on when the vehicle is unlocked.
@@ -138,23 +155,6 @@ an event without duration. Empty when departure times are off.
 
 The vehicle's last GPS position.
 
-In automations, use the state value of **Charge status** rather than the
-name shown in the UI:
-
-| Value | Shown as |
-| :--- | :--- |
-| `not_plugged_in` | Not plugged in |
-| `in_progress` | Charging |
-| `scheduled` | Scheduled |
-| `paused` | Paused |
-| `stopped` | Stopped |
-| `completed` | Completed |
-| `fault` | Fault |
-| `station_not_compatible` | Station not compatible |
-| `station_not_detected` | Station not detected |
-| `discharging` | Discharging |
-| `not_ready` | Not ready |
-
 ## Data updates
 
 The integration polls Ford every 60 seconds. The vehicle itself reports
@@ -162,6 +162,12 @@ about every 5 minutes while awake, every minute while DC fast charging,
 and stops about 30 minutes after it is switched off when it is not
 plugged in. Values then stay at the last report: check **Last update**
 to see how old they are.
+
+Not every value is sent with every report. The lock, doors, windows,
+hood, tires and the 12 V state of charge are often only sent on events
+such as locking or switching off, so they can be hours older than
+**Last update**, for example while the vehicle charges. The debug log
+names the values that lag behind.
 
 Ford limits how often its API may be called. When it refuses a poll, the
 integration tries again after 30 seconds and the entities are
@@ -185,8 +191,19 @@ URL you opened Home Assistant with.
 ### Reporting an issue
 
 Download the diagnostics from the integration entry's menu and attach
-them to your issue. They hold the vehicle's identity and latest
-telemetry, with the VIN, tokens and location left out.
+them to your issue. They hold the vehicle's details and latest
+telemetry as Ford sends them, including values the integration does not
+use yet, plus the token's expiry and the last update error. Tokens, the
+VIN, the vehicle ID and the location are left out.
+
+### Debug logging
+
+Enable debug logging from the integration entry's menu, reproduce the
+problem, then disable it to download the log. It shows each request to
+Ford with its status and duration, rate limit responses, which values
+the vehicle did not report or has not updated for over an hour, and
+what the integration decided at setup. Tokens, the VIN and the location
+are not logged.
 
 ## Removing the integration
 
