@@ -93,6 +93,10 @@ def mock_ford_connect(telemetry: dict[str, Any]) -> Generator[MagicMock]:
             load_json_object_fixture("garage.json", DOMAIN)
         )
         client.async_get_telemetry.side_effect = lambda: Telemetry.from_dict(telemetry)
+        client.async_get_garage_json.return_value = load_json_object_fixture(
+            "garage.json", DOMAIN
+        )
+        client.async_get_telemetry_json.return_value = telemetry
         yield client
 
 
