@@ -181,8 +181,9 @@ name shown in the UI:
 
 **Departures**: every enabled departure time from the FordPass app, as
 an event without duration, from today on. Ford does not report actual
-departures, so earlier days stay empty. The description names the preconditioning
-level when one is set. Empty when departure times are off.
+departures, so earlier days stay empty. The description names the
+preconditioning level when one is set. Empty when departure times are
+off.
 
 ### Device tracker
 
