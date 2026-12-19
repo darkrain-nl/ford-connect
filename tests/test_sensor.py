@@ -55,6 +55,28 @@ async def test_charging(
     )
 
 
+async def test_cabin_preconditioning(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    telemetry: dict[str, Any],
+    init_integration: MockConfigEntry,
+) -> None:
+    """Test the cabin temperature shows while the cabin preconditions."""
+    metrics = telemetry["metrics"]
+    metrics["xevBatteryChargeDisplayStatus"]["xevVehicleConditioningType"] = (
+        "CABIN_CONDITIONING"
+    )
+    metrics["ambientTemp"]["value"] = 21.5
+
+    await async_poll(hass, freezer)
+
+    assert (
+        hass.states.get("sensor.ford_puma_preconditioning").state
+        == "cabin_conditioning"
+    )
+    assert hass.states.get("sensor.ford_puma_cabin_temperature").state == "21.5"
+
+
 async def test_unknown_charge_status(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
@@ -81,6 +103,10 @@ async def test_no_departure_schedules(
     await async_poll(hass, freezer)
 
     assert hass.states.get("sensor.ford_puma_next_departure").state == STATE_UNKNOWN
+    assert (
+        hass.states.get("sensor.ford_puma_next_departure_preconditioning").state
+        == STATE_UNKNOWN
+    )
 
 
 async def test_nothing_reported(

@@ -285,12 +285,15 @@ async def test_setup_logs_decisions(
 
     assert "Consent expires 2027-11-17 08:00:00+00:00" in caplog.text
     assert (
-        "Powertrain electric, features charge_station_communication, "
-        "charge_station_power_type, charging, departure_schedule, door_lock, doors, "
-        "ev_battery, ev_battery_actual_state_of_charge, ev_battery_maximum_range, "
+        "Powertrain electric, features cabin_temperature, "
+        "charge_station_communication, charge_station_power_type, charging, "
+        "departure_preconditioning, departure_schedule, door_lock, doors, "
+        "ev_battery, ev_battery_actual_state_of_charge, "
+        "ev_battery_energy_remaining, ev_battery_maximum_range, "
         "ev_battery_power, ev_battery_temperature, gear_lever, hood, ignition, "
         "low_voltage_battery, odometer, outside_temperature, position, "
-        "tire_pressure, trip_distance, trip_range_regenerated, windows, "
+        "tire_pressure, trip_distance, trip_range_regenerated, "
+        "vehicle_conditioning, windows, "
         "wheels FRONT_LEFT, FRONT_RIGHT, REAR_LEFT, REAR_RIGHT"
     ) in caplog.text
     assert "Reading the vehicle from the garage" not in caplog.text
@@ -334,7 +337,7 @@ async def test_supported_entities(
     init_integration: MockConfigEntry,
 ) -> None:
     """Test an electric vehicle gets every entity and no repair issue."""
-    assert len(_entity_ids(entity_registry, init_integration)) == 32
+    assert len(_entity_ids(entity_registry, init_integration)) == 36
     assert not issue_registry.issues
 
 
@@ -373,6 +376,7 @@ async def test_unreported_metrics(
     telemetry: dict[str, Any],
 ) -> None:
     """Test metrics missing at setup leave their entities out."""
+    del telemetry["metrics"]["ambientTemp"]
     del telemetry["metrics"]["hoodStatus"]
     del telemetry["metrics"]["ignitionStatus"]
     del telemetry["metrics"]["odometer"]
@@ -384,7 +388,8 @@ async def test_unreported_metrics(
     await hass.async_block_till_done()
 
     entity_ids = _entity_ids(entity_registry, mock_config_entry)
-    assert len(entity_ids) == 27
+    assert len(entity_ids) == 30
+    assert "sensor.ford_puma_cabin_temperature" not in entity_ids
     assert "binary_sensor.ford_puma_hood" not in entity_ids
     assert "sensor.ford_puma_ignition" not in entity_ids
     assert ODOMETER not in entity_ids

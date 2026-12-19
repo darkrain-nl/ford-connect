@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import override
 
-from aiofordconnect import Feature
+from aiofordconnect import Departure, Feature
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import HomeAssistant
@@ -62,11 +62,11 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
         ]
 
 
-def _departure_event(departure: datetime) -> CalendarEvent:
+def _departure_event(departure: Departure) -> CalendarEvent:
     """Return a departure as a calendar event without duration."""
     return CalendarEvent(
-        start=departure,
-        end=departure,
+        start=departure.time,
+        end=departure.time,
         summary="Departure",
-        uid=departure.isoformat(),
+        uid=departure.time.isoformat(),
     )
