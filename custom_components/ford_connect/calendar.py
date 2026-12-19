@@ -55,7 +55,7 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
     async def async_get_events(
         self, hass: HomeAssistant, start_date: datetime, end_date: datetime
     ) -> list[CalendarEvent]:
-        """Return the departures between two moments."""
+        """Return departures from today on, as earlier ones are not real."""
         if (
             schedules := self.coordinator.data.telemetry.metrics.departure_schedules
         ) is None:
@@ -63,7 +63,8 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
         return [
             _departure_event(departure)
             for departure in schedules.departures(
-                dt_util.as_local(start_date), end_date
+                max(dt_util.as_local(start_date), dt_util.start_of_local_day()),
+                end_date,
             )
         ]
 
