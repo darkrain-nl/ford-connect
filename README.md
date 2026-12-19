@@ -118,7 +118,6 @@ it and your diagnostics so it can be supported.
 - **Outside temperature**.
 - **Ignition**: `off`, `accessory` or `on`.
 - **Gear lever**: such as `park`, `reverse`, `neutral` or `drive`.
-- **Trip distance**: the distance of the current or last trip.
 - **Trip range regenerated**: the range won back by regenerative
   braking on the current or last trip.
 

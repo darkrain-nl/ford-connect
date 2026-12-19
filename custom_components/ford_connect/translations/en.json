@@ -186,9 +186,6 @@
             "tire_pressure_rear_right": {
                 "name": "Tire pressure rear right"
             },
-            "trip_distance": {
-                "name": "Trip distance"
-            },
             "trip_range_regenerated": {
                 "name": "Trip range regenerated"
             }

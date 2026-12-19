@@ -261,18 +261,6 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         value_fn=lambda data: _option(data.telemetry.metrics.gear_lever_position),
     ),
     FordConnectSensorEntityDescription(
-        key="trip_distance",
-        feature=Feature.TRIP_DISTANCE,
-        translation_key="trip_distance",
-        device_class=SensorDeviceClass.DISTANCE,
-        native_unit_of_measurement=UnitOfLength.KILOMETERS,
-        suggested_display_precision=1,
-        state_class=SensorStateClass.TOTAL_INCREASING,
-        value_fn=lambda data: value_of(
-            data.telemetry.metrics.trip_xev_battery_distance_accumulated
-        ),
-    ),
-    FordConnectSensorEntityDescription(
         key="trip_range_regenerated",
         feature=Feature.TRIP_RANGE_REGENERATED,
         translation_key="trip_range_regenerated",
