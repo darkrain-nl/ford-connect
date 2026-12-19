@@ -12,6 +12,7 @@ from aiofordconnect import (
     FordConnectAuthenticationError,
     FordConnectError,
     FordConnectRateLimitError,
+    FordConnectServerError,
     Telemetry,
     Vehicle,
     VehicleWheel,
@@ -40,6 +41,7 @@ RATE_LIMIT_RETRY_AFTER = 30
 CONSENT_LIFETIME = timedelta(days=365)
 CONSENT_WARNING = timedelta(days=14)
 LEGACY_KEYS = {"make", "model"}
+TRANSIENT_ERRORS = (FordConnectRateLimitError, FordConnectServerError)
 
 type FordConnectConfigEntry = ConfigEntry[FordConnectDataUpdateCoordinator]
 
@@ -74,7 +76,7 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         self.features: set[Feature] = set()
         self.wheels: set[VehicleWheel] = set()
         self._odometer: float | None = None
-        self._rate_limited = False
+        self._last_poll_failed = False
         self.consent_expires = _consent_expires(entry.data[CONF_TOKEN])
         _LOGGER.debug("Consent expires %s", self.consent_expires)
         if TYPE_CHECKING:
@@ -132,16 +134,16 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         return await self._async_call(self._async_read_telemetry)
 
     async def _async_read_telemetry(self) -> FordConnectData:
-        """Read telemetry, keeping the last data on one rate limit."""
+        """Read telemetry, keeping the last data on one transient error."""
         try:
             raw_telemetry = await self.client.async_get_telemetry_json()
-        except FordConnectRateLimitError:
-            if self.data is None or self._rate_limited:
+        except TRANSIENT_ERRORS as err:
+            if self.data is None or self._last_poll_failed:
                 raise
-            self._rate_limited = True
-            _LOGGER.debug("Rate limited, keeping the last data")
+            self._last_poll_failed = True
+            _LOGGER.debug("Keeping the last data after %r", err)
             return self.data
-        self._rate_limited = False
+        self._last_poll_failed = False
         telemetry = parse_telemetry(raw_telemetry)
         if (reading := telemetry.metrics.odometer) is not None:
             self._odometer = self._highest_odometer(reading.value)
