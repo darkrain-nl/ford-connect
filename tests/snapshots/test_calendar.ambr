@@ -40,7 +40,7 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
-      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
+      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: 'Preconditioning: Medium',
       <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-12-17 18:50:00',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Ford Puma Departures',
       <CalendarEntityStateAttribute.LOCATION: 'location'>: '',

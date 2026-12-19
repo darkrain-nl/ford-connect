@@ -55,11 +55,42 @@ async def test_departures(
     init_integration: MockConfigEntry,
 ) -> None:
     """Test each departure switched on is an event at its time."""
-    assert [event["start"] for event in await _async_get_events(hass)] == [
-        "2026-12-17T18:50:00+01:00",
-        "2026-12-18T11:00:00+01:00",
-        "2026-12-18T18:15:00+01:00",
-        "2026-12-22T13:00:00+01:00",
+    assert [
+        (event["start"], event.get("description"))
+        for event in await _async_get_events(hass)
+    ] == [
+        ("2026-12-17T18:50:00+01:00", "Preconditioning: Medium"),
+        ("2026-12-18T11:00:00+01:00", "Preconditioning: Medium"),
+        ("2026-12-18T18:15:00+01:00", "Preconditioning: Medium"),
+        ("2026-12-22T13:00:00+01:00", "Preconditioning: Medium"),
+    ]
+
+
+@pytest.mark.parametrize("setting", ["Off", "Unexpected", None])
+async def test_departures_without_preconditioning(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    telemetry: dict[str, Any],
+    init_integration: MockConfigEntry,
+    setting: str | None,
+) -> None:
+    """Test departures without a preconditioning level have no description."""
+    for location in telemetry["metrics"]["configurations"][
+        "xevDepartureSchedulesSetting"
+    ]["value"]["departureLocations"]:
+        for schedule in location["departureSchedules"]:
+            if setting is None:
+                del schedule["oemData"]
+            else:
+                schedule["oemData"]["chrg_go_t_prcond_d_stat"]["stringValue"] = setting
+
+    await async_poll(hass, freezer)
+
+    assert [event.get("description") for event in await _async_get_events(hass)] == [
+        None,
+        None,
+        None,
+        None,
     ]
 
 

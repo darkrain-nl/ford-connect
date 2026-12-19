@@ -180,7 +180,8 @@ name shown in the UI:
 ### Calendar
 
 **Departures**: every enabled departure time from the FordPass app, as
-an event without duration. Empty when departure times are off.
+an event without duration. The description names the preconditioning
+level when one is set. Empty when departure times are off.
 
 ### Device tracker
 

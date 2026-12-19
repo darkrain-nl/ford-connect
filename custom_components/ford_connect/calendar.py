@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import override
 
-from aiofordconnect import Departure, Feature
+from aiofordconnect import Departure, Feature, PreconditioningLevel
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import HomeAssistant
@@ -14,6 +14,12 @@ from .coordinator import FordConnectConfigEntry, FordConnectDataUpdateCoordinato
 from .entity import FordConnectEntity
 
 PARALLEL_UPDATES = 0
+
+PRECONDITIONING_LEVELS = {
+    PreconditioningLevel.HIGH,
+    PreconditioningLevel.MEDIUM,
+    PreconditioningLevel.LOW,
+}
 
 
 async def async_setup_entry(
@@ -68,5 +74,10 @@ def _departure_event(departure: Departure) -> CalendarEvent:
         start=departure.time,
         end=departure.time,
         summary="Departure",
+        description=(
+            f"Preconditioning: {departure.preconditioning}"
+            if departure.preconditioning in PRECONDITIONING_LEVELS
+            else None
+        ),
         uid=departure.time.isoformat(),
     )
