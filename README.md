@@ -5,6 +5,11 @@ API, built on [aiofordconnect](https://github.com/darkrain-nl/aiofordconnect).
 It reads the vehicle's telemetry from Ford's cloud; it cannot lock, start
 or otherwise control the vehicle.
 
+> [!NOTE]
+> This is a personal project, built and tested on a single car, a fully
+> electric (`BEV`) Ford. Other models and engine types are untested, and
+> Ford may report some values differently for them.
+
 ## Use cases
 
 - Charge to a target: follow the state of charge and the next departure
