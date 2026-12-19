@@ -9,6 +9,7 @@ from aiofordconnect import (
     FordConnectConnectionError,
     FordConnectError,
     FordConnectRateLimitError,
+    FordConnectServerError,
 )
 from freezegun.api import FrozenDateTimeFactory
 import pytest
@@ -128,22 +129,37 @@ async def test_update_failure_and_recovery(
     assert hass.states.get(ODOMETER).state == "779.0"
 
 
-async def test_single_rate_limit_keeps_data(
+@pytest.mark.parametrize(
+    ("error", "logged"),
+    [
+        (
+            FordConnectRateLimitError("Please wait 30 seconds"),
+            "Keeping the last data after "
+            "FordConnectRateLimitError('Please wait 30 seconds')",
+        ),
+        (
+            FordConnectServerError("500: Internal Server Error"),
+            "Keeping the last data after "
+            "FordConnectServerError('500: Internal Server Error')",
+        ),
+    ],
+)
+async def test_single_transient_error_keeps_data(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
     caplog: pytest.LogCaptureFixture,
     mock_ford_connect: MagicMock,
     telemetry: dict[str, Any],
     init_integration: MockConfigEntry,
+    error: FordConnectError,
+    logged: str,
 ) -> None:
-    """Test one refused poll keeps the last data without an error."""
-    mock_ford_connect.async_get_telemetry_json.side_effect = FordConnectRateLimitError(
-        "Please wait 30 seconds"
-    )
+    """Test one failed poll keeps the last data without an error."""
+    mock_ford_connect.async_get_telemetry_json.side_effect = error
     await async_poll(hass, freezer)
 
     assert hass.states.get(ODOMETER).state == "779.0"
-    assert "Rate limited, keeping the last data" in caplog.text
+    assert logged in caplog.text
     assert not [record for record in caplog.records if record.levelname == "ERROR"]
 
     mock_ford_connect.async_get_telemetry_json.side_effect = None
@@ -174,6 +190,25 @@ async def test_repeated_rate_limit_retries_sooner(
     await hass.async_block_till_done(wait_background_tasks=True)
 
     assert mock_ford_connect.async_get_telemetry_json.call_count == calls + 1
+
+
+async def test_transient_errors_in_a_row_fail(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_ford_connect: MagicMock,
+    init_integration: MockConfigEntry,
+) -> None:
+    """Test a server error right after a rate limit makes it unavailable."""
+    mock_ford_connect.async_get_telemetry_json.side_effect = FordConnectRateLimitError(
+        "Please wait 30 seconds"
+    )
+    await async_poll(hass, freezer)
+    mock_ford_connect.async_get_telemetry_json.side_effect = FordConnectServerError(
+        "500: Internal Server Error"
+    )
+    await async_poll(hass, freezer)
+
+    assert hass.states.get(ODOMETER).state == STATE_UNAVAILABLE
 
 
 @pytest.mark.parametrize(

@@ -189,9 +189,10 @@ such as locking or switching off, so they can be hours older than
 names the values that lag behind.
 
 Ford limits how often its API may be called, and now and then refuses
-a poll. A single refusal keeps the last values. When Ford refuses two
-polls in a row, the entities become unavailable and the integration
-tries again after 30 seconds.
+a poll or fails one with a server error. A single refused or failed
+poll keeps the last values. When two polls in a row fail, the entities
+become unavailable; after two refusals the integration tries again
+after 30 seconds.
 
 ## Known limitations
 
