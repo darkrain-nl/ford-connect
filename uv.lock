@@ -36,15 +36,15 @@ wheels = [
 
 [[package]]
 name = "aiofordconnect"
-version = "0.8.0"
+version = "0.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "mashumaro" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cd/5f/9b4eee5c8a057212ccf93c95a40cea3d72453b46c03b40b3c94e607c5d31/aiofordconnect-0.8.0.tar.gz", hash = "sha256:e48097e209776cf6344c7e4c548da13f8409c2f409130b0df9694288e5fd4154", size = 120613, upload-time = "2026-12-19T08:47:20.357Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/de/ae9fd55fbf64287b8f0556e3c196f6843a4376535d057fe9bea28d9bd8f0/aiofordconnect-0.9.0.tar.gz", hash = "sha256:c69ba23fa376b7356cbc02be5ac9351bd5b5c6c01ca01f71e82ee897296be10f", size = 122506, upload-time = "2026-12-21T15:22:04.434Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fd/e4/f13bb62b539fabccaa9348354700d71c0145a67d89e15dab3616dd3101c1/aiofordconnect-0.8.0-py3-none-any.whl", hash = "sha256:cb102746ed8dd8f43f02b49a0b1e2275510bd50e8669198fd3e58418b8dd73f8", size = 19363, upload-time = "2026-12-19T08:47:19.14Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/c7/558fb73d313019d77cf4e99fa7082d215dd67ee909b8add62bb106b3d0e4/aiofordconnect-0.9.0-py3-none-any.whl", hash = "sha256:461640bd6ecae7b3d8d53cfe264b964bd09252bcb21908ae11045d808545d249", size = 20300, upload-time = "2026-12-21T15:22:03.335Z" },
 ]
 
 [[package]]
@@ -1112,7 +1112,7 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aiofordconnect", specifier = "==0.8.0" },
+    { name = "aiofordconnect", specifier = "==0.9.0" },
     { name = "mypy", specifier = ">=1.11" },
     { name = "pytest-cov", specifier = ">=5" },
     { name = "pytest-homeassistant", extras = ["bluetooth"], specifier = "==2026.12.3" },
