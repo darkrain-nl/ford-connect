@@ -106,6 +106,8 @@ it and your diagnostics so it can be supported.
 - **State of charge**: the high-voltage battery, in percent.
 - **Range**: the electric range the vehicle estimates.
 - **Maximum range**: the range the vehicle estimates for a full battery.
+- **Energy remaining**: the usable energy left in the high-voltage
+  battery, in kWh.
 - **Battery temperature**: the high-voltage battery's temperature.
 - **Battery power**: the power going into the high-voltage battery,
   positive while charging and negative while it supplies the car. Next
@@ -118,6 +120,12 @@ it and your diagnostics so it can be supported.
   charging.
 - **Next departure**: the next enabled departure time from the FordPass
   app, or unknown when departure times are off.
+- **Next departure preconditioning**: the preconditioning level set for
+  the next departure: `off`, `low`, `medium` or `high`.
+- **Preconditioning**: what the car conditions right now: `off`,
+  `cabin_conditioning` or `battery_conditioning`.
+- **Cabin temperature**: the temperature inside the car. Ford reports
+  it only while the car preconditions; otherwise it is unknown.
 - **Odometer**: never goes down. A reading of zero or lower than the
   last one is ignored, as the API sometimes sends one.
 - **Outside temperature**.
@@ -172,7 +180,10 @@ name shown in the UI:
 ### Calendar
 
 **Departures**: every enabled departure time from the FordPass app, as
-an event without duration. Empty when departure times are off.
+an event without duration, from today on. Ford does not report actual
+departures, so earlier days stay empty. The description names the
+preconditioning level when one is set. Empty when departure times are
+off.
 
 ### Device tracker
 

@@ -9,12 +9,14 @@ from aiofordconnect import (
     ChargeDisplayStatus,
     ChargeStationCommunicationStatus,
     ChargeStationPowerType,
+    Departure,
     Feature,
     FordEnum,
     GearLeverPosition,
     IgnitionStatus,
-    Metric,
     Metrics,
+    PreconditioningLevel,
+    VehicleConditioningType,
     VehicleWheel,
 )
 
@@ -28,6 +30,7 @@ from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
     UnitOfElectricPotential,
+    UnitOfEnergy,
     UnitOfLength,
     UnitOfPower,
     UnitOfPressure,
@@ -58,9 +61,9 @@ class FordConnectSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[FordConnectData], StateType | datetime]
 
 
-def _option[E: FordEnum](metric: Metric[E] | None) -> str | None:
-    """Return an enum metric as an option, None if Ford does not know it."""
-    if (value := value_of(metric)) is None or value in UNREPORTED_OPTIONS:
+def _option(value: FordEnum | None) -> str | None:
+    """Return an enum value as an option, None if Ford does not know it."""
+    if value is None or value in UNREPORTED_OPTIONS:
         return None
     return value.lower()
 
@@ -77,7 +80,7 @@ def _tire_pressure(
     return lambda data: value_of(data.telemetry.metrics.tire_pressures.get(wheel))
 
 
-def _next_departure(metrics: Metrics) -> datetime | None:
+def _next_departure(metrics: Metrics) -> Departure | None:
     """Return the next departure set in the FordPass app."""
     if (schedules := metrics.departure_schedules) is None:
         return None
@@ -140,6 +143,18 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         value_fn=lambda data: value_of(data.telemetry.metrics.xev_battery_temperature),
     ),
     FordConnectSensorEntityDescription(
+        key="energy_remaining",
+        feature=Feature.EV_BATTERY_ENERGY_REMAINING,
+        translation_key="energy_remaining",
+        device_class=SensorDeviceClass.ENERGY_STORAGE,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: value_of(
+            data.telemetry.metrics.xev_battery_energy_remaining
+        ),
+    ),
+    FordConnectSensorEntityDescription(
         key="battery_power",
         feature=Feature.EV_BATTERY_POWER,
         translation_key="battery_power",
@@ -156,7 +171,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=_options(ChargeDisplayStatus),
         value_fn=lambda data: _option(
-            data.telemetry.metrics.xev_battery_charge_display_status
+            value_of(data.telemetry.metrics.xev_battery_charge_display_status)
         ),
     ),
     FordConnectSensorEntityDescription(
@@ -184,7 +199,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         options=_options(ChargeStationPowerType),
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: _option(
-            data.telemetry.metrics.xev_charge_station_power_type
+            value_of(data.telemetry.metrics.xev_charge_station_power_type)
         ),
     ),
     FordConnectSensorEntityDescription(
@@ -195,7 +210,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         options=_options(ChargeStationCommunicationStatus),
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: _option(
-            data.telemetry.metrics.xev_charge_station_communication_status
+            value_of(data.telemetry.metrics.xev_charge_station_communication_status)
         ),
     ),
     FordConnectSensorEntityDescription(
@@ -203,7 +218,40 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         feature=Feature.DEPARTURE_SCHEDULE,
         translation_key="next_departure",
         device_class=SensorDeviceClass.TIMESTAMP,
-        value_fn=lambda data: _next_departure(data.telemetry.metrics),
+        value_fn=lambda data: (
+            None
+            if (departure := _next_departure(data.telemetry.metrics)) is None
+            else departure.time
+        ),
+    ),
+    FordConnectSensorEntityDescription(
+        key="next_departure_preconditioning",
+        feature=Feature.DEPARTURE_PRECONDITIONING,
+        translation_key="next_departure_preconditioning",
+        device_class=SensorDeviceClass.ENUM,
+        options=_options(PreconditioningLevel),
+        value_fn=lambda data: _option(
+            None
+            if (departure := _next_departure(data.telemetry.metrics)) is None
+            else departure.preconditioning
+        ),
+    ),
+    FordConnectSensorEntityDescription(
+        key="preconditioning",
+        feature=Feature.VEHICLE_CONDITIONING,
+        translation_key="preconditioning",
+        device_class=SensorDeviceClass.ENUM,
+        options=_options(VehicleConditioningType),
+        value_fn=lambda data: _option(data.telemetry.metrics.vehicle_conditioning),
+    ),
+    FordConnectSensorEntityDescription(
+        key="cabin_temperature",
+        feature=Feature.CABIN_TEMPERATURE,
+        translation_key="cabin_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.telemetry.metrics.cabin_temperature,
     ),
     FordConnectSensorEntityDescription(
         key="battery_12v",
@@ -250,7 +298,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         translation_key="ignition",
         device_class=SensorDeviceClass.ENUM,
         options=_options(IgnitionStatus),
-        value_fn=lambda data: _option(data.telemetry.metrics.ignition_status),
+        value_fn=lambda data: _option(value_of(data.telemetry.metrics.ignition_status)),
     ),
     FordConnectSensorEntityDescription(
         key="gear_lever",
@@ -258,7 +306,9 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         translation_key="gear_lever",
         device_class=SensorDeviceClass.ENUM,
         options=_options(GearLeverPosition),
-        value_fn=lambda data: _option(data.telemetry.metrics.gear_lever_position),
+        value_fn=lambda data: _option(
+            value_of(data.telemetry.metrics.gear_lever_position)
+        ),
     ),
     FordConnectSensorEntityDescription(
         key="trip_range_regenerated",

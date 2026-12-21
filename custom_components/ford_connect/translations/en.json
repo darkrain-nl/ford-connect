@@ -60,6 +60,9 @@
             "battery_temperature": {
                 "name": "Battery temperature"
             },
+            "cabin_temperature": {
+                "name": "Cabin temperature"
+            },
             "charge_station_communication": {
                 "name": "Charge station communication",
                 "state": {
@@ -100,6 +103,9 @@
             },
             "charging_power": {
                 "name": "Charging power"
+            },
+            "energy_remaining": {
+                "name": "Energy remaining"
             },
             "gear_lever": {
                 "name": "Gear lever",
@@ -159,11 +165,28 @@
             "next_departure": {
                 "name": "Next departure"
             },
+            "next_departure_preconditioning": {
+                "name": "Next departure preconditioning",
+                "state": {
+                    "high": "High",
+                    "low": "Low",
+                    "medium": "Medium",
+                    "off": "Off"
+                }
+            },
             "odometer": {
                 "name": "Odometer"
             },
             "outside_temperature": {
                 "name": "Outside temperature"
+            },
+            "preconditioning": {
+                "name": "Preconditioning",
+                "state": {
+                    "battery_conditioning": "Battery",
+                    "cabin_conditioning": "Cabin",
+                    "off": "Off"
+                }
             },
             "range": {
                 "name": "Range"

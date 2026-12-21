@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import override
 
-from aiofordconnect import Feature
+from aiofordconnect import Departure, Feature, PreconditioningLevel
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.core import HomeAssistant
@@ -14,6 +14,12 @@ from .coordinator import FordConnectConfigEntry, FordConnectDataUpdateCoordinato
 from .entity import FordConnectEntity
 
 PARALLEL_UPDATES = 0
+
+PRECONDITIONING_LEVELS = {
+    PreconditioningLevel.HIGH,
+    PreconditioningLevel.MEDIUM,
+    PreconditioningLevel.LOW,
+}
 
 
 async def async_setup_entry(
@@ -49,7 +55,7 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
     async def async_get_events(
         self, hass: HomeAssistant, start_date: datetime, end_date: datetime
     ) -> list[CalendarEvent]:
-        """Return the departures between two moments."""
+        """Return departures from today on, as earlier ones are not real."""
         if (
             schedules := self.coordinator.data.telemetry.metrics.departure_schedules
         ) is None:
@@ -57,16 +63,22 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
         return [
             _departure_event(departure)
             for departure in schedules.departures(
-                dt_util.as_local(start_date), end_date
+                max(dt_util.as_local(start_date), dt_util.start_of_local_day()),
+                end_date,
             )
         ]
 
 
-def _departure_event(departure: datetime) -> CalendarEvent:
+def _departure_event(departure: Departure) -> CalendarEvent:
     """Return a departure as a calendar event without duration."""
     return CalendarEvent(
-        start=departure,
-        end=departure,
+        start=departure.time,
+        end=departure.time,
         summary="Departure",
-        uid=departure.isoformat(),
+        description=(
+            f"Preconditioning: {departure.preconditioning}"
+            if departure.preconditioning in PRECONDITIONING_LEVELS
+            else None
+        ),
+        uid=departure.time.isoformat(),
     )
