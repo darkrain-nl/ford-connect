@@ -1,5 +1,6 @@
 """Test the Ford Connect integration setup."""
 
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 from unittest.mock import MagicMock
@@ -253,6 +254,59 @@ async def test_odometer_never_drops(
         for record in caplog.records
         if record.getMessage().startswith("Ignoring odometer")
     ] == logged
+
+
+def _switch_off_slot_three(telemetry: dict[str, Any]) -> None:
+    """Switch off the third departure slot."""
+    telemetry["metrics"]["configurations"]["xevDepartureSchedulesSetting"]["value"][
+        "departureLocations"
+    ][0]["departureSchedules"][2]["scheduleStatus"] = "OFF"
+
+
+def _drop_configurations(telemetry: dict[str, Any]) -> None:
+    """Remove the departure schedules from the telemetry."""
+    telemetry["metrics"]["configurations"] = {}
+
+
+def _touch_update_time(telemetry: dict[str, Any]) -> None:
+    """Resend the same departure schedules with a new update time."""
+    telemetry["metrics"]["configurations"]["xevDepartureSchedulesSetting"][
+        "updateTime"
+    ] = "2026-12-17T08:00:00Z"
+
+
+@pytest.mark.parametrize(
+    ("change", "logged"),
+    [
+        (_switch_off_slot_three, 1),
+        (_drop_configurations, 1),
+        (_touch_update_time, 0),
+    ],
+)
+async def test_departure_schedules_logged_on_change(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+    telemetry: dict[str, Any],
+    init_integration: MockConfigEntry,
+    change: Callable[[dict[str, Any]], None],
+    logged: int,
+) -> None:
+    """Test the departure schedules are logged only when they change."""
+    change(telemetry)
+
+    await async_poll(hass, freezer)
+
+    assert (
+        len(
+            [
+                record
+                for record in caplog.records
+                if record.getMessage().startswith("Departure schedules changed: ")
+            ]
+        )
+        == logged
+    )
 
 
 async def test_odometer_zero_at_setup(

@@ -7,6 +7,7 @@ import logging
 from typing import TYPE_CHECKING, Any, override
 
 from aiofordconnect import (
+    DepartureSchedules,
     Feature,
     FordConnect,
     FordConnectAuthenticationError,
@@ -76,6 +77,7 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         self.features: set[Feature] = set()
         self.wheels: set[VehicleWheel] = set()
         self._odometer: float | None = None
+        self._departure_schedules: DepartureSchedules | None = None
         self._last_poll_failed = False
         self.consent_expires = _consent_expires(entry.data[CONF_TOKEN])
         _LOGGER.debug("Consent expires %s", self.consent_expires)
@@ -145,6 +147,11 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
             return self.data
         self._last_poll_failed = False
         telemetry = parse_telemetry(raw_telemetry)
+        if (
+            schedules := telemetry.metrics.departure_schedules
+        ) != self._departure_schedules:
+            _LOGGER.debug("Departure schedules changed: %r", schedules)
+            self._departure_schedules = schedules
         if (reading := telemetry.metrics.odometer) is not None:
             self._odometer = self._highest_odometer(reading.value)
         return FordConnectData(telemetry, self._odometer, raw_telemetry)

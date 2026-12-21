@@ -237,9 +237,9 @@ VIN, the vehicle ID and the location are left out.
 Enable debug logging from the integration entry's menu, reproduce the
 problem, then disable it to download the log. It shows each request to
 Ford with its status and duration, rate limit responses, which values
-the vehicle did not report or has not updated for over an hour, and
-what the integration decided at setup. Tokens, the VIN and the location
-are not logged.
+the vehicle did not report or has not updated for over an hour, the
+departure times whenever they change, and what the integration decided
+at setup. Tokens, the VIN and the location are not logged.
 
 ## Removing the integration
 
