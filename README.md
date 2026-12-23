@@ -209,6 +209,12 @@ poll keeps the last values. When two polls in a row fail, the entities
 become unavailable; after two refusals the integration tries again
 after 30 seconds.
 
+Ford sometimes sends an incomplete departure schedule for a few minutes,
+for example just before a drive. When departures disappear, the last
+schedule is kept until they have been gone for 10 minutes. Switching a
+departure off in the FordPass app therefore shows up 10 minutes later.
+New and changed times show up right away.
+
 ## Known limitations
 
 - Doors and windows are reported together: the API does not tell the

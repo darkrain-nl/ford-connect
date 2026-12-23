@@ -16,7 +16,7 @@ from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from . import async_poll
+from . import async_poll, async_poll_past_hold
 
 ENTITY_ID = "calendar.ford_puma_departures"
 WEEK = {"duration": timedelta(days=7)}
@@ -142,7 +142,7 @@ async def test_no_departure_schedules(
     """Test configurations without departure schedules have no events."""
     telemetry["metrics"]["configurations"] = {}
 
-    await async_poll(hass, freezer)
+    await async_poll_past_hold(hass, freezer)
 
     assert hass.states.get(ENTITY_ID).state == STATE_OFF
     assert "message" not in hass.states.get(ENTITY_ID).attributes

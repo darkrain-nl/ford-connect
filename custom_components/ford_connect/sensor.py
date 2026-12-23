@@ -14,7 +14,6 @@ from aiofordconnect import (
     FordEnum,
     GearLeverPosition,
     IgnitionStatus,
-    Metrics,
     PreconditioningLevel,
     VehicleConditioningType,
     VehicleWheel,
@@ -80,9 +79,9 @@ def _tire_pressure(
     return lambda data: value_of(data.telemetry.metrics.tire_pressures.get(wheel))
 
 
-def _next_departure(metrics: Metrics) -> Departure | None:
+def _next_departure(data: FordConnectData) -> Departure | None:
     """Return the next departure set in the FordPass app."""
-    if (schedules := metrics.departure_schedules) is None:
+    if (schedules := data.departure_schedules) is None:
         return None
     return schedules.next_departure(dt_util.now())
 
@@ -219,9 +218,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         translation_key="next_departure",
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda data: (
-            None
-            if (departure := _next_departure(data.telemetry.metrics)) is None
-            else departure.time
+            None if (departure := _next_departure(data)) is None else departure.time
         ),
     ),
     FordConnectSensorEntityDescription(
@@ -232,7 +229,7 @@ SENSORS: tuple[FordConnectSensorEntityDescription, ...] = (
         options=_options(PreconditioningLevel),
         value_fn=lambda data: _option(
             None
-            if (departure := _next_departure(data.telemetry.metrics)) is None
+            if (departure := _next_departure(data)) is None
             else departure.preconditioning
         ),
     ),

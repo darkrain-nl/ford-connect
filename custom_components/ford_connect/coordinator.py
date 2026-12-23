@@ -41,6 +41,7 @@ SCAN_INTERVAL = timedelta(seconds=60)
 RATE_LIMIT_RETRY_AFTER = 30
 CONSENT_LIFETIME = timedelta(days=365)
 CONSENT_WARNING = timedelta(days=14)
+DEPARTURE_HOLD = timedelta(minutes=10)
 LEGACY_KEYS = {"make", "model"}
 TRANSIENT_ERRORS = (FordConnectRateLimitError, FordConnectServerError)
 
@@ -49,10 +50,11 @@ type FordConnectConfigEntry = ConfigEntry[FordConnectDataUpdateCoordinator]
 
 @dataclass(frozen=True)
 class FordConnectData:
-    """Class to hold the vehicle's telemetry and guarded odometer."""
+    """Class to hold the vehicle's telemetry and guarded values."""
 
     telemetry: Telemetry
     odometer: float | None
+    departure_schedules: DepartureSchedules | None
     raw_telemetry: dict[str, Any]
 
 
@@ -78,6 +80,7 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
         self.wheels: set[VehicleWheel] = set()
         self._odometer: float | None = None
         self._departure_schedules: DepartureSchedules | None = None
+        self._departures_dropped_at: datetime | None = None
         self._last_poll_failed = False
         self.consent_expires = _consent_expires(entry.data[CONF_TOKEN])
         _LOGGER.debug("Consent expires %s", self.consent_expires)
@@ -154,7 +157,30 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
             self._departure_schedules = schedules
         if (reading := telemetry.metrics.odometer) is not None:
             self._odometer = self._highest_odometer(reading.value)
-        return FordConnectData(telemetry, self._odometer, raw_telemetry)
+        return FordConnectData(
+            telemetry,
+            self._odometer,
+            self._settled_departure_schedules(schedules),
+            raw_telemetry,
+        )
+
+    def _settled_departure_schedules(
+        self, schedules: DepartureSchedules | None
+    ) -> DepartureSchedules | None:
+        """Hold back lost departures, as Ford briefly drops some."""
+        if self.data is None or _weekly_departures(schedules) >= _weekly_departures(
+            self.data.departure_schedules
+        ):
+            self._departures_dropped_at = None
+            return schedules
+        if self._departures_dropped_at is None:
+            self._departures_dropped_at = dt_util.utcnow()
+            _LOGGER.debug("Fewer departures, keeping the last for %s", DEPARTURE_HOLD)
+        elif dt_util.utcnow() - self._departures_dropped_at >= DEPARTURE_HOLD:
+            self._departures_dropped_at = None
+            _LOGGER.debug("Still fewer departures after %s", DEPARTURE_HOLD)
+            return schedules
+        return self.data.departure_schedules
 
     def _highest_odometer(self, value: float) -> float | None:
         """Return the highest reading, as Ford sometimes reports less."""
@@ -209,6 +235,14 @@ class FordConnectDataUpdateCoordinator(DataUpdateCoordinator[FordConnectData]):
                 "date": dt_util.as_local(self.consent_expires).date().isoformat(),
             },
         )
+
+
+def _weekly_departures(schedules: DepartureSchedules | None) -> int:
+    """Return how many departures a week has, to notice lost ones."""
+    if schedules is None:
+        return 0
+    now = dt_util.now()
+    return len(schedules.departures(now, now + timedelta(days=7)))
 
 
 def _consent_expires(token: dict[str, Any]) -> datetime | None:

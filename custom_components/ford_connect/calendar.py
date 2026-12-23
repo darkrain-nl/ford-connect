@@ -45,9 +45,9 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
     @override
     def event(self) -> CalendarEvent | None:
         """Return the next departure."""
-        if (
-            schedules := self.coordinator.data.telemetry.metrics.departure_schedules
-        ) is None or (departure := schedules.next_departure(dt_util.now())) is None:
+        if (schedules := self.coordinator.data.departure_schedules) is None or (
+            departure := schedules.next_departure(dt_util.now())
+        ) is None:
             return None
         return _departure_event(departure)
 
@@ -56,9 +56,7 @@ class FordConnectDepartureCalendar(FordConnectEntity, CalendarEntity):
         self, hass: HomeAssistant, start_date: datetime, end_date: datetime
     ) -> list[CalendarEvent]:
         """Return departures from today on, as earlier ones are not real."""
-        if (
-            schedules := self.coordinator.data.telemetry.metrics.departure_schedules
-        ) is None:
+        if (schedules := self.coordinator.data.departure_schedules) is None:
             return []
         return [
             _departure_event(departure)
