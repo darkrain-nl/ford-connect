@@ -11,7 +11,7 @@ from homeassistant.const import STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from . import async_poll
+from . import async_poll, async_poll_past_hold
 
 
 @pytest.fixture
@@ -100,7 +100,7 @@ async def test_no_departure_schedules(
     """Test configurations without departure schedules have no departure."""
     telemetry["metrics"]["configurations"] = {}
 
-    await async_poll(hass, freezer)
+    await async_poll_past_hold(hass, freezer)
 
     assert hass.states.get("sensor.ford_puma_next_departure").state == STATE_UNKNOWN
     assert (
@@ -118,7 +118,7 @@ async def test_nothing_reported(
     """Test only the odometer and update time are known without metrics."""
     telemetry["metrics"] = {}
 
-    await async_poll(hass, freezer)
+    await async_poll_past_hold(hass, freezer)
 
     assert {
         state.entity_id
